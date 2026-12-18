@@ -136,6 +136,10 @@ $$('[data-command]').forEach(button=>button.addEventListener('click',()=>{
   show(terminal);
   run(button.dataset.command);
 }));
+if(new URLSearchParams(location.search).get('show')==='whoami'){
+  show(terminal);
+  run('whoami');
+}
 $('#cat').addEventListener('click',()=>{show(terminal);run('meow')});
 $('.shell').onsubmit=e=>{e.preventDefault();run(input.value);if(terminal.open)input.focus()};
 $$('.shortcuts button').forEach(btn=>btn.onclick=()=>{run(btn.textContent);if(terminal.open&&matchMedia('(pointer:fine)').matches)input.focus()});
