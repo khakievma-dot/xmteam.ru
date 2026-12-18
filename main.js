@@ -14,31 +14,75 @@ function contactLink(){
   line('Telegram · '+telegram.textContent.trim(),false,telegram.href);
 }
 
-let audio;
 const sound = $('#sound');
+const AudioEngine = window.AudioContext || window.webkitAudioContext;
+const soundKey = 'xmteam.sound';
+let audio, output;
+let soundEnabled = true;
+try { soundEnabled = localStorage.getItem(soundKey) !== 'off'; } catch {}
+
+function renderSound(){
+  sound.setAttribute('aria-pressed',String(soundEnabled));
+  sound.title = soundEnabled ? 'Выключить звук' : 'Включить звук';
+  if(output) output.gain.value = soundEnabled ? 1 : 0;
+}
+
+// Start in a user gesture, before the pressed control plays its own effect.
+function startAudio(){
+  if(!soundEnabled || !AudioEngine) return;
+  try {
+    if(!audio || audio.state==='closed'){
+      audio = new AudioEngine();
+      output = audio.createGain();
+      output.connect(audio.destination);
+    }
+    if(audio.state!=='running') audio.resume().catch(()=>{});
+  } catch {
+    soundEnabled=false;
+    renderSound();
+  }
+}
+
 function chirp(freq=560,duration=.05,gain=.032,delay=0){
-  if(!audio || sound.getAttribute('aria-pressed')!=='true') return;
+  if(!soundEnabled || !output || audio.state==='closed') return;
   const time=audio.currentTime+delay, osc=audio.createOscillator(), amp=audio.createGain();
   osc.type='sine';osc.frequency.setValueAtTime(freq,time);
   osc.frequency.exponentialRampToValueAtTime(freq*1.04,time+duration);
   amp.gain.setValueAtTime(0,time);
   amp.gain.linearRampToValueAtTime(gain,time+.005);
   amp.gain.exponentialRampToValueAtTime(.0001,time+duration);
-  osc.connect(amp);amp.connect(audio.destination);osc.start(time);osc.stop(time+duration+.01);
+  osc.connect(amp);amp.connect(output);osc.start(time);osc.stop(time+duration+.01);
 }
-if(!window.AudioContext && !window.webkitAudioContext) sound.remove();
-sound.onclick=()=>{
-  const playing=sound.getAttribute('aria-pressed')==='true';
-  if(!playing) {
-    audio ||= new (window.AudioContext || window.webkitAudioContext)();
-    audio.resume();
-  }
-  sound.setAttribute('aria-pressed',String(!playing));
-  sound.title=playing?'Включить звук':'Выключить звук';
-  chirp(420,.12,.065);chirp(680,.13,.06,.085);chirp(840,.19,.04,.16);
-};
-document.addEventListener('click',e=>{if(e.target.closest('button:not(.sound),a'))chirp(470,.085,.045)});
-document.addEventListener('pointerover',e=>{if(e.pointerType==='mouse'&&e.target.closest('a,button')&&!e.target.closest('a,button').contains(e.relatedTarget))chirp(870,.04,.02)});
+
+if(!AudioEngine) sound.remove();
+else {
+  renderSound();
+  sound.onclick=()=>{
+    soundEnabled=!soundEnabled;
+    if(soundEnabled) startAudio();
+    renderSound();
+    try { localStorage.setItem(soundKey,soundEnabled?'on':'off'); } catch {}
+    if(soundEnabled){
+      chirp(420,.12,.065);chirp(680,.13,.06,.085);chirp(840,.19,.04,.16);
+    }
+  };
+  document.addEventListener('click',e=>{
+    if(!soundEnabled || sound.contains(e.target)) return;
+    const first=!audio;
+    startAudio();
+    if(e.target.closest('button,a')) chirp(470,.085,.045);
+    else if(first) chirp(560,.07,.032);
+  },true);
+  document.addEventListener('keydown',e=>{
+    if(e.repeat || e.altKey || e.ctrlKey || e.metaKey || sound.contains(e.target)) return;
+    if(e.key.length===1 || e.key==='Enter' || e.key==='Tab') startAudio();
+  },true);
+  document.addEventListener('pointerover',e=>{
+    if(e.pointerType!=='mouse' || audio?.state!=='running') return;
+    const link=e.target.closest('a,button');
+    if(link && !link.contains(e.relatedTarget)) chirp(870,.04,.02);
+  });
+}
 
 function setMenu(active){
   menu.setAttribute('aria-expanded',String(active));nav.classList.toggle('open',active);
