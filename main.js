@@ -118,7 +118,8 @@ function run(value){
       for(const [key,[name]] of topics)line(key.padEnd(9)+name);
       break;
     case 'whoami':case 'about':
-      line('Мы XMTEAM. Хакеры и разработчики. Пишем код с нуля, защищаем сервисы и выводим на чистую воду тех, кто зарабатывает на обмане.');
+      if(cmd==='whoami') line('guest',true);
+      line((cmd==='whoami'?'А мы':'Мы')+' XMTEAM. Пишем код, защищаем сервисы и портим жизнь скамерам.');
       break;
     case 'contact':case 'contacts':case 'support':case 'telegram':
       contactLink();
