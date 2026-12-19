@@ -29,10 +29,10 @@
   <link rel="icon" href="/favicon-192.png" type="image/png" sizes="192x192">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180">
-  <link rel="preload" as="image" href="feline.webp" fetchpriority="high">
+  <link rel="preload" as="image" href="night.webp" fetchpriority="high">
   <link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/golostext-cyrillic.woff2">
-  <link rel="stylesheet" href="style.css?v=61ad1114bd8d">
-  <script src="main.js?v=8851862def25" defer></script>
+  <link rel="stylesheet" href="style.css?v=b12390c4ddf4">
+  <script src="main.js?v=ecd57b6ea3d4" defer></script>
 </head>
 <body>
   <svg aria-hidden="true" focusable="false" class="icons" xmlns="http://www.w3.org/2000/svg">
@@ -50,107 +50,96 @@
         M407 106 441 0h37l34 106h-31l-5-19h-34l-5 19z M448 64h22l-11-40z
         M514 106V0h31l23 46 23-46h31v106h-28V49l-20 37h-13l-19-37v57z"/>
       </symbol>
-      <filter id="print" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
-        <feTurbulence type="fractalNoise" baseFrequency=".67 .8" numOctaves="3" seed="41" result="grain"/>
-        <feColorMatrix in="grain" type="saturate" values="0"/>
-        <feComponentTransfer><feFuncR type="linear" slope="4.3" intercept="-.91"/><feFuncG type="linear" slope="4.3" intercept="-.91"/><feFuncB type="linear" slope="4.3" intercept="-.91"/><feFuncA type="identity"/></feComponentTransfer>
-        <feComposite in2="SourceGraphic" operator="in"/>
-      </filter>
-      <clipPath id="breaks"><path d="M0 0h703v26H0zm0 28h703v41H0zm0 42h703v36H0z"/></clipPath>
-      <clipPath id="slices"><path d="M0 26h703v2H0zm0 43h703v1H0z"/></clipPath>
+      <symbol id="i-guard" viewBox="0 0 32 32"><path d="M16 2C11 6 8 6.6 4.5 7.4 4.6 19.7 8.6 26 16 30 23.4 26 27.4 19.7 27.5 7.4 23.4 6.5 20.7 6 16 2Z M11 16.3l3.2 3.2 6.9-7.3"/></symbol>
+      <symbol id="i-trace" viewBox="0 0 32 32"><path d="M5 8A13 13 0 0 1 24.7 5M3.3 12c-.8 2.4-.2 6.3-1.1 8.7m24.7-12c2.6 4.4 1.2 8.2 2.6 12.3M5.5 24.1c2.3-4.1.1-9.5 3.5-13.5A9 9 0 0 1 24.8 16c.2 4.4.3 6 .9 8.3M8.8 27.2c1.9-2.9 2.2-6.2 2.2-10.7a4.9 4.9 0 0 1 9.8-.5v4.7m.4 3.4c.2 1.1.6 2.5 1.3 3.7m-6.6-12c.5 6-1.2 11.5-3.1 14.2m4.7-.5c.6-1.6.9-2.8 1.1-4"/></symbol>
+      <symbol id="i-go" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></symbol>
+      <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M2 12h19m-8-8 8 8-8 8"/></symbol>
+      <symbol id="i-back" viewBox="0 0 24 24"><path d="M22 12H3m8-8-8 8 8 8"/></symbol>
+      <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="1"/><path d="M16 5V3H3v13h2"/></symbol>
+      <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="m7 4 12 8L7 20z"/></symbol>
     </defs>
   </svg>
-  <a class="skip" href="#skills">К направлениям работы</a>
+  <a class="skip" href="#start">К выбору задачи</a>
   <header>
     <div class="wrap bar">
       <a class="logo" href="#home" aria-label="XMTEAM, главная"><img src="mark.svg" width="40" height="34" alt=""><svg viewBox="0 0 622 106" aria-hidden="true"><use href="#i-brand"/></svg></a>
       <nav id="nav" aria-label="Меню">
-        <a class="active" href="#home" aria-current="location">Главная</a>
-        <a href="#skills">Что умеем</a>
-        <a href="https://t.me/RealityNext" target="_blank" rel="noopener noreferrer">Контакты</a>
+        <a href="#home" aria-current="page">Главная</a>
+        <button data-cases>Разборы</button>
+        <button data-dialog="terminal" class="mobile-terminal">Терминал</button>
       </nav>
       <div class="tools">
         <button id="sound" class="sound" aria-label="Звук" title="Выключить звук" aria-pressed="true"><span aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></button>
-        <button class="launch" data-dialog="terminal" aria-keyshortcuts="/" aria-label="Открыть терминал"><svg class="icon"><use href="#i-terminal"/></svg><span>Терминал</span><kbd>/</kbd></button>
+        <a class="handle cut" href="https://t.me/RealityNext" target="_blank" rel="noopener noreferrer" aria-label="Написать @RealityNext в Telegram"><svg class="icon " aria-hidden="true"><use href="#i-plane"/></svg>@RealityNext</a>
         <button id="hamburger" aria-controls="nav" aria-expanded="false" aria-label="Меню"><svg class="icon"><use href="#i-menu"/></svg></button>
       </div>
     </div>
   </header>
   <main>
-    <section class="hero" aria-label="О команде">
-      <div class="grid-art" aria-hidden="true"></div>
-      <canvas id="rain" aria-hidden="true"></canvas>
+    <section class="hero" aria-labelledby="title" id="start">
+      <div class="city">
+        <img src="night.webp" alt="" width="1774" height="887" draggable="false" fetchpriority="high">
+        <canvas id="weather" aria-hidden="true"></canvas>
+        <button id="cat" aria-label="Чёрный кот в капюшоне. Открыть пасхалку"></button>
+      </div>
       <div class="wrap stage">
-        <div class="copy">
-          <button class="prompt" data-command="whoami" aria-label="Выполнить whoami в терминале"><b>guest@xmteam</b><span>:~$</span>whoami<i></i></button>
-          <h1 aria-label="XMTEAM">
-            <svg class="title-art" viewBox="0 0 702 106" aria-hidden="true">
-              <g class="solid-title" clip-path="url(#breaks)"><use width="622" height="106" href="#i-brand"/></g>
-              <g fill="#c1ff00" clip-path="url(#slices)"><use x="5" width="622" height="106" href="#i-brand"/></g>
-              <use class="fibre" width="622" height="106" href="#i-brand" filter="url(#print)" opacity=".6"/>
-              <path fill="#080908" d="M-1 24h21v2H-1zm181 45h28v2h-28zm164-42h27v1h-27zm100 53h38v1h-38zm110-34h47v1h-47zM22 90h33v2H22zm247-9h30v1h-30zM89 14h41v1H89z"/>
-              <path fill="#c1ff00" d="M-5 72h21v2H-5zm86-35h31v2H81zm24 56h17v1h-17zm64-41h20v2h-20zm47-33h18v2h-18zm86-8h22v1h-22zm86 71h39v2h-39zm131-50h20v2h-20zm89 38h21v2h-21z"/>
-              <path class="underscore" fill="#c1ff00" d="M636 86h66v20h-66z"/>
-            </svg>
-          </h1>
-          <p>Создаём сервисы с&nbsp;нуля. Защищаем их.<br> <strong>Ломаем схемы мошенников.</strong></p>
-          <div class="actions">
-            <a class="btn primary" href="https://t.me/RealityNext" target="_blank" rel="noopener noreferrer"><svg class="icon"><use href="#i-plane"/></svg>Связаться</a>
-            <a class="btn secondary" href="#skills"><svg class="icon"><use href="#i-code"/></svg>Что умеем</a>
-          </div>
+        <button class="prompt" data-dialog="terminal" aria-keyshortcuts="/" title="Открыть терминал (/)" aria-label="Открыть терминал"><span>guest@xmteam:~$</span> ./start<i aria-hidden="true"></i></button>
+        <h1 id="title">С чего начнём<span>?</span></h1>
+        <div class="tasks" id="skills">
+          <button data-task="build" class="active"><svg class="icon " aria-hidden="true"><use href="#i-code"/></svg>Создать сервис<svg class="icon go" aria-hidden="true"><use href="#i-go"/></svg></button>
+          <button data-task="guard"><svg class="icon " aria-hidden="true"><use href="#i-guard"/></svg>Проверить защиту<svg class="icon go" aria-hidden="true"><use href="#i-go"/></svg></button>
+          <button data-task="trace"><svg class="icon " aria-hidden="true"><use href="#i-trace"/></svg>Сообщить о скаме<svg class="icon go" aria-hidden="true"><use href="#i-go"/></svg></button>
         </div>
-        <div class="portrait">
-          <span class="register lt" aria-hidden="true"></span><span class="register rt" aria-hidden="true"></span>
-          <span class="register lb" aria-hidden="true"></span><span class="register rb" aria-hidden="true"></span>
-          <button id="cat" aria-label="Чёрный кот в капюшоне. Открыть пасхалку в терминале">
-            <img src="feline.webp" alt="" width="1254" height="1254" draggable="false" fetchpriority="high">
-            <span class="glitch" aria-hidden="true"></span>
-            <span class="eyes" aria-hidden="true"></span>
-          </button>
-          <span class="ruler" aria-hidden="true"></span>
-          <span class="hex" aria-hidden="true">58 4D 54 45 41 4D</span>
-        </div>
+        <noscript>Для интерактивных заданий включите JavaScript или напишите <a href="https://t.me/RealityNext">@RealityNext</a>.</noscript>
       </div>
     </section>
-    <section class="wrap skills" id="skills" aria-labelledby="heading">
-      <div class="heading-line">
-        <h2 id="heading"><span aria-hidden="true">//</span> Что умеем</h2>
-        <i></i><b aria-hidden="true"></b>
-      </div>
-      <div class="panels">
-        <article class="skill">
-          <canvas data-art="cube" aria-hidden="true"></canvas>
-          <div class="details">
-            <h3>Разработка</h3>
-            <p>Превращаем идею в&nbsp;работающий сервис. Пишем сайты, ботов и&nbsp;серверный код. После запуска остаёмся на&nbsp;связи.</p>
-            <button data-command="build" aria-label="Подробнее о разработке в терминале"><svg class="icon"><use href="#i-terminal"/></svg>build</button>
-          </div>
-        </article>
-        <article class="skill">
-          <canvas data-art="shield" aria-hidden="true"></canvas>
-          <div class="details">
-            <h3>Защита</h3>
-            <p>Проверяем код и&nbsp;настройки серверов. Закрываем уязвимости и&nbsp;помогаем вернуть контроль после взлома.</p>
-            <button data-command="guard" aria-label="Подробнее о защите в терминале"><svg class="icon"><use href="#i-terminal"/></svg>guard</button>
-          </div>
-        </article>
-        <article class="skill">
-          <canvas data-art="sphere" aria-hidden="true"></canvas>
-          <div class="details">
-            <h3>Антискам</h3>
-            <p>Разбираем схемы обмана, собираем доказательства и&nbsp;помогаем добиться блокировки мошеннических сайтов и&nbsp;ботов.</p>
-            <button data-command="trace" aria-label="Подробнее об антискаме в терминале"><svg class="icon"><use href="#i-terminal"/></svg>trace</button>
-          </div>
-        </article>
+    <section class="feature" id="cases" aria-labelledby="teaser-title">
+      <div class="wrap teaser">
+        <svg class="messages" viewBox="0 0 198 127" aria-hidden="true">
+          <defs>
+            <pattern id="dots" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(32)"><circle cx="1" cy="1" r="1.08" fill="#efe9d8"/></pattern>
+            <linearGradient id="shade" x2="1" y2="1"><stop stop-color="#161615" stop-opacity=".12"/><stop offset=".48" stop-color="#040404" stop-opacity=".7"/><stop offset=".8" stop-color="#040404" stop-opacity=".24"/><stop offset="1" stop-color="#ede6cd" stop-opacity=".4"/></linearGradient>
+            <path id="bubble" d="M14 4H112q13 0 13 13v44q0 13-13 13H36L9 92l4-18Q1 73 1 60V16Q1 4 14 4Z"/>
+          </defs>
+          <g transform="translate(2 10) rotate(-5)">
+            <use href="#bubble" fill="url(#dots)"/>
+            <use href="#bubble" fill="url(#shade)" stroke="#f6f1e2" stroke-width="2"/>
+            <use href="#i-plane" x="21" y="10" width="46" height="46" color="#f4efdf"/>
+          </g>
+          <g transform="translate(56 34) rotate(-1)">
+            <use href="#bubble" fill="#080808"/>
+            <use href="#bubble" fill="url(#dots)"/>
+            <use href="#bubble" fill="url(#shade)" stroke="#f6f1e2" stroke-width="2"/>
+            <use href="#i-plane" x="15" y="18" width="43" height="43" color="#f4efdf"/>
+            <g fill="#f3f0e2"><circle cx="69" cy="38" r="4"/><circle cx="82" cy="38" r="4"/><circle cx="95" cy="38" r="4"/></g>
+          </g>
+          <path d="M164 77q4-8 8 0l23 41q4 7-5 7h-44q-8 0-5-7Z" stroke="#080808" stroke-width="3" fill="var(--acid)"/>
+          <path d="M165 90h6l-1 18h-4z" fill="#080808"/><circle cx="168" cy="115" r="3" fill="#080808"/>
+        </svg>
+        <div class="feature-title">
+          <p>Антискам <span>/</span> 01</p>
+          <h2 id="teaser-title">Вам пишет «поддержка»</h2>
+        </div>
+        <button class="cut solve">Найти подвох<svg class="icon " aria-hidden="true"><use href="#i-arrow"/></svg></button>
       </div>
     </section>
   </main>
   <footer>
     <div class="wrap foot">
-      <a href="#home" class="foot-brand" aria-label="На главную"><img src="mark.svg" width="26" height="23" alt="">© 2026 XMTEAM</a>
-      <div><button data-dialog="terminal">Терминал</button><a class="handle" href="https://t.me/RealityNext" target="_blank" rel="noopener noreferrer"><svg class="icon"><use href="#i-plane"/></svg>@RealityNext</a></div>
+      <span>© 2026 XMTEAM</span>
+      <button data-cases>Все разборы</button>
+      <button id="motion" aria-pressed="true"><svg class="icon " aria-hidden="true"><use href="#i-pause"/></svg>Анимация</button>
+      <button data-dialog="terminal"><svg class="icon " aria-hidden="true"><use href="#i-terminal"/></svg>Терминал <kbd>/</kbd></button>
     </div>
   </footer>
+  <dialog id="panel" aria-labelledby="panel-title">
+    <div class="d-head">
+      <span class="file"><svg class="icon " aria-hidden="true"><use href="#i-terminal"/></svg><span id="route"></span></span>
+      <button class="close" aria-label="Закрыть"><svg class="icon " aria-hidden="true"><use href="#i-close"/></svg></button>
+    </div>
+    <div id="view"></div>
+  </dialog>
   <dialog id="terminal" aria-label="Терминал XMTEAM">
     <div class="d-head"><span class="file"><svg class="icon"><use href="#i-terminal"/></svg>xmteam.ru ~ terminal</span><button aria-label="Закрыть" class="close"><svg class="icon"><use href="#i-close"/></svg></button></div>
     <div class="screen" aria-live="polite" role="log" aria-label="История команд" tabindex="0"></div>
@@ -160,7 +149,7 @@
       <button type="submit" aria-label="Выполнить команду">Enter</button>
     </form>
     <div class="shortcuts" aria-label="Быстрые команды">
-      <button>help</button><button>whoami</button><button>ls</button><button>build</button><button>guard</button><button>trace</button><button>contact</button><button>clear</button>
+      <button>help</button><button>whoami</button><button>ls</button><button>build</button><button>guard</button><button>trace</button><button>cases</button><button>contact</button><button>clear</button>
     </div>
   </dialog>
 </body>

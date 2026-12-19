@@ -5,11 +5,7 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 const nav = $('#nav'), menu = $('#hamburger'), terminal = $('#terminal');
 const screenLog = $('.screen'), input = $('#command');
 const telegram = $('.handle');
-const topics = new Map([
-  ['build', ['Разработка', 'Что должно получиться и кто будет этим пользоваться? Опиши один сценарий от начала до конца. Мы разберём, что нужно для первой версии, и предложим план запуска.']],
-  ['guard', ['Защита', 'Можем проверить твой сервис перед запуском или помочь после инцидента. Расскажи, что работает не так и когда ты это заметил. Пароли, ключи и коды входа оставь у себя.']],
-  ['trace', ['Антискам', 'Встретил сайт-клон, фальшивого бота или липовую поддержку? Пришли ссылку и опиши, что тебе обещали и что произошло. На скриншотах скрой личные и платёжные данные. Поможем собрать факты и передать жалобу площадке.']]
-]);
+const topics = new Map([['build',['Разработка']],['guard',['Защита']],['trace',['Антискам']]]);
 function contactLink(){
   line('Telegram · '+telegram.textContent.trim(),false,telegram.href);
 }
@@ -17,14 +13,16 @@ function contactLink(){
 const sound = $('#sound');
 const AudioEngine = window.AudioContext || window.webkitAudioContext;
 const soundKey = 'xmteam.sound';
-let audio, output;
+let audio, output, rainLevel;
+let moving = !reduce.matches;
+try {const mode = localStorage.getItem('xmteam.motion'); if(mode) moving = mode==='on'} catch {}
 let soundEnabled = true;
 try { soundEnabled = localStorage.getItem(soundKey) !== 'off'; } catch {}
 
 function renderSound(){
   sound.setAttribute('aria-pressed',String(soundEnabled));
   sound.title = soundEnabled ? 'Выключить звук' : 'Включить звук';
-  if(output) output.gain.value = soundEnabled ? 1 : 0;
+  if(output) output.gain.value = soundEnabled && !document.hidden ? 1 : 0;
 }
 
 // Start in a user gesture, before the pressed control plays its own effect.
@@ -35,6 +33,7 @@ function startAudio(){
       audio = new AudioEngine();
       output = audio.createGain();
       output.connect(audio.destination);
+      createRain();
     }
     if(audio.state!=='running') audio.resume().catch(()=>{});
   } catch {
@@ -80,7 +79,7 @@ else {
   document.addEventListener('pointerover',e=>{
     if(e.pointerType!=='mouse' || audio?.state!=='running') return;
     const link=e.target.closest('a,button');
-    if(link && !link.contains(e.relatedTarget)) chirp(870,.04,.02);
+    if(link && link!==sound && !link.contains(e.relatedTarget)) chirp(870,.04,.02);
   });
 }
 
@@ -91,15 +90,6 @@ function setMenu(active){
 menu.onclick=()=>setMenu(!nav.classList.contains('open'));
 document.addEventListener('click',e=>{if(!menu.contains(e.target))setMenu(false)});
 matchMedia('(max-width:760px)').addEventListener('change',()=>setMenu(false));
-function updateNav(){
-  const skills=window.scrollY>55&&$('#skills').getBoundingClientRect().top<innerHeight*.72;
-  nav.querySelectorAll('a[href^="#"]').forEach((a,i)=>{
-    const current=(i===1)===skills;
-    a.classList.toggle('active',current);
-    if(current)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');
-  });
-}
-addEventListener('scroll',updateNav,{passive:true});updateNav();
 function show(d){
   if(d.open) return;
   const previous=$('dialog[open]');
@@ -147,16 +137,10 @@ function run(value){
   historyList.push(raw); if(historyList.length>64)historyList.shift();
   pos=historyList.length; draft='';input.value='';
   line('$ '+raw,true);
-  if(topics.has(cmd)){
-    const [name,detail]=topics.get(cmd);
-    line('// '+name,true);
-    line(detail);
-    contactLink();
-    return;
-  }
+  if(topics.has(cmd)){startTask(cmd);return}
   switch(cmd){
     case 'help': case '?':
-      line('whoami   О команде\nls       Что умеем\nbuild    Разработка\nguard    Защита\ntrace    Антискам\ncontact  Наш Telegram\nclear    Очистить экран\nexit     Закрыть терминал');
+      line('whoami   О команде\nls       Что умеем\nbuild    Разработка\nguard    Защита\ntrace    Антискам\ncases    Разборы\nrain     Включить или остановить дождь\ncontact  Наш Telegram\nclear    Очистить экран\nexit     Закрыть терминал');
       break;
     case 'ls':case 'skills':
       for(const [key,[name]] of topics)line(key.padEnd(9)+name);
@@ -169,17 +153,17 @@ function run(value){
       contactLink();
       break;
     case 'clear':case 'cls':screenLog.replaceChildren();break;
-    case 'exit':terminal.close();break;
+    case 'exit':case './start':terminal.close();break;
+    case 'cases':showCases();break;
+    case 'rain':line(toggleRain()?'Дождь включён.':'Дождь остановлен.');break;
+    case 'mono':line(document.documentElement.classList.toggle('mono')?'Монохром включён. Повтори mono, чтобы вернуть цвет.':'Цвет возвращён.');break;
     case 'cat':case 'мяу':case 'meow':
       line('  /\\_/\\\n ( •.• )   Мяу. Свои.\n  > ^ <',true);
-      chirp(720,.13,.04,.06);chirp(540,.15,.035,.16);break;
+      line('Попробуй команду mono.');chirp(720,.13,.04,.06);chirp(540,.15,.035,.16);break;
     default:line('Такой команды нет. Введите help для списка команд.');
   }
 }
-$$('[data-command]').forEach(button=>button.addEventListener('click',()=>{
-  show(terminal);
-  run(button.dataset.command);
-}));
+
 if(new URLSearchParams(location.search).get('show')==='whoami'){
   show(terminal);
   run('whoami');
@@ -198,158 +182,353 @@ input.addEventListener('keydown',e=>{
   }
 });
 
-const TAU=Math.PI*2;
-const units=$$('canvas').map(canvas=>({canvas,ctx:canvas.getContext('2d'),on:true}));
-const watch=new IntersectionObserver(entries=>{
-  entries.forEach(entry=>{units.find(v=>v.canvas===entry.target).on=entry.isIntersecting});
-  plan();
+
+const panel = $('#panel');
+const view = $('#view');
+const tasks = $$('[data-task]');
+function highlight(target) {
+  tasks.forEach(b => b.classList.toggle('active', b===target));
+}
+tasks.forEach(b => {
+  b.onpointerenter = b.onfocus = () => highlight(b);
+  b.onclick = () => startTask(b.dataset.task);
 });
-function fit(unit){
-  const {canvas,ctx}=unit;
-  unit.w=canvas.offsetWidth;unit.h=canvas.offsetHeight;
-  const res=Math.min(devicePixelRatio||1,2);
-  canvas.width=Math.round(unit.w*res);canvas.height=Math.round(unit.h*res);
-  ctx.setTransform(res,0,0,res,0,0);
+$('.tasks').onpointerleave = () => highlight(tasks.find(b=>b.matches(':focus-visible')) || tasks[0]);
+$('.tasks').onfocusout = () => highlight(tasks[0]);
+
+function el(tag, text, cls){
+  const node=document.createElement(tag);
+  if(text) node.textContent=text;
+  if(cls) node.className=cls;
+  return node;
 }
-function randomSeries(seed){
-  return ()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
+function icon(name){
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  const use=document.createElementNS(svg.namespaceURI,'use');
+  use.setAttribute('href','#i-'+name);
+  svg.setAttribute('class','icon '+name);
+  svg.setAttribute('aria-hidden','true');
+  svg.append(use);
+  return svg;
 }
-function rain({ctx,w,h},time){
-  const random=randomSeries(645),alphabet='01ABCDEF010101{}:;<>/~$#%_';
-  const mobile=w<=760;
-  ctx.clearRect(0,0,w,h);
-  ctx.font='12px Jet,monospace';ctx.fillStyle='#b9ff00';
-  for(let i=0;i<Math.floor(w/14);i++){
-    const x=i*14+4, side=x/w;
-    if(mobile?(side>.13&&side<.87):(side>.064&&side<.44))continue;
-    const len=4+Math.floor(random()*22), drift=random(),chance=random();
-    const top=(random()*(h+len*17)+time*(6+drift*14))%(h+len*17)-len*17;
-    for(let n=0;n<len;n++){
-      const v=random(),y=top+n*17;
-      if(y<0||y>h||v<.09||chance<.40)continue;
-      const weight=mobile ? .62 : (side<.43 ? .79 : side<.55 ? .49 : 1);
-      const alpha=(n+1)/len;
-      ctx.globalAlpha=weight*(.05+(.19*alpha*alpha)+(n===len-1?.17:0));
-      ctx.fillText(alphabet.charAt((Math.floor(v*56)+Math.floor(time*.7+v))%alphabet.length),x,y);
-    }
-  }
-  ctx.globalAlpha=1;
+function btn(label, onClick, cls='back', glyph){
+  const node=el('button',label,cls);
+  node.onclick=onClick;
+  if(glyph) node.prepend(icon(glyph));
+  return node;
 }
-function geometry({ctx,w,h,canvas},time){
-  const sphere=canvas.dataset.art==='sphere', random=randomSeries(173), size=Math.min(w,h);
-  ctx.clearRect(0,0,w,h);ctx.save();
-  ctx.translate(w*.5,h*.51);
-  const scale=size/230;
-  ctx.scale(scale,scale);ctx.lineJoin='round';
-  function line(points,a=.7,weight=.82,fill){
-    ctx.beginPath();points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));
-    if(fill){ctx.fillStyle=fill;ctx.fill()}
-    ctx.strokeStyle='rgba(190,251,26,'+a+')';ctx.lineWidth=weight;ctx.stroke();
+function render(route,title,label){
+  $('#route').textContent=route;
+  const h=el('h2',title);
+  h.id='panel-title'; h.tabIndex=-1;
+  view.replaceChildren(el('p',label,'label'),h);
+  show(panel);
+  panel.scrollTop=0;
+  h.focus({preventScroll:true});
+}
+function list(labels, choose){
+  const box=el('div','','options');
+  labels.forEach((text,i)=>{
+    const b=btn(text,()=>choose(i),'choice');
+    b.prepend(el('span',String(i+1).padStart(2,'0')));
+    b.append(icon('go'));
+    box.append(b);
+  });
+  view.append(box);
+}
+const flows={
+  build:[
+    'Делаем сайты, ботов и приложения. Поможем выбрать формат и довести первую версию до запуска.',
+    ['Что хотите создать?',[
+      ['Сайт или веб-сервис','Хочу обсудить разработку сайта или веб-сервиса.'],
+      ['Telegram-бота','Нужен Telegram-бот.'],
+      ['Мини-приложение в Telegram','Хочу создать мини-приложение в Telegram.'],
+      ['Помогите выбрать формат','Хочу запустить сервис и выбрать подходящий формат.']
+    ]],
+    ['Что уже есть?',[
+      ['Пока только идея','Пока есть только идея. Поможете определить, что войдёт в первую версию?'],
+      ['Описание задачи','Есть описание задачи. Хочу обсудить сроки и стоимость.'],
+      ['Дизайн или прототип','Уже есть макет. Хочу обсудить реализацию.'],
+      ['Код, который надо доработать','Часть кода готова. Можете оценить объём доработок?']
+    ]]
+  ],
+  guard:[
+    'Проверяем код и настройки ваших сервисов, помогаем разобраться после инцидента и восстановить доступ.',
+    ['Что нужно защитить?',[
+      ['Сайт или API','Нужна помощь с безопасностью моего веб-сервиса.'],
+      ['Сервер','Нужна помощь с защитой моего сервера.'],
+      ['Бота или мини-приложение','Нужна помощь с безопасностью моего бота или мини-приложения.'],
+      ['Другую систему','Нужна консультация по безопасности моей системы.']
+    ]],
+    ['Что происходит?',[
+      ['Готовлюсь к запуску','Хочу проверить защиту перед запуском. С чего начнём?'],
+      ['Нужна плановая проверка','Хочу провести плановую проверку и понять, что стоит исправить.'],
+      ['Есть подозрительная активность','Есть признаки посторонней активности. Поможете разобраться, что произошло?'],
+      ['Потерян доступ','Доступ потерян. Нужна помощь с восстановлением и проверкой безопасности.']
+    ]]
+  ],
+  trace:[
+    'Разберём схему, поможем собрать факты и подготовить жалобу. Личные данные на скриншотах лучше скрыть.',
+    ['Где заметили обман?',[
+      ['В Telegram','Хочу сообщить о возможном мошенничестве в Telegram.'],
+      ['На сайте или в магазине','Хочу сообщить о подозрительном сайте или магазине.'],
+      ['В письме или звонке','Со мной связались возможные мошенники.'],
+      ['В другом месте','Хочу рассказать о подозрительной ситуации.']
+    ]],
+    ['Что произошло?',[
+      ['Предлагают перейти по ссылке','Мне прислали подозрительную ссылку. Поможете разобраться?'],
+      ['Просят деньги','У меня просят перевести деньги. Хочу проверить, нет ли тут обмана.'],
+      ['Запрашивают данные или код','У меня запросили личные данные или код. Хочу разобраться в ситуации.'],
+      ['Уже есть ущерб','Ущерб уже есть. Подскажите, какие доказательства сохранить для жалобы?'],
+      ['Другая ситуация','Нужна помощь с разбором ситуации и подготовкой жалобы.']
+    ]]
+  ]
+};
+
+// Build a local draft. Only the visitor can open and send it.
+function startTask(key){
+  const flow=flows[key], answers=[], category=topics.get(key)[0];
+  let edited;
+  function step(n){
+    const [question,options]=flow[n];
+    render('./'+key,question,category+' / '+n+' из 2');
+    view.append(el('p',n===1?flow[0]:answers[0][0]));
+    list(options.map(a=>a[0]),i=>{
+      if(answers[n-1]!==options[i]) edited=undefined;
+      answers[n-1]=options[i];
+      if(n===1) step(2);
+      else review();
+    });
+    if(n===2) view.append(btn('Назад',()=>step(1),'back','back'));
   }
-  function dot(x,y,r,alpha=1){
-    ctx.fillStyle='rgba(207,255,86,'+alpha+')';ctx.fillRect(x-r/2,y-r/2,r,r);
-  }
-  for(let i=0;i<102;i++){
-    const x=random()*254-127,y=random()*208-104;
-    dot(x,y,random()*1.8+.6,(.1+.62*random())*(.78+.22*Math.sin(time*1.9+i)));
-  }
-  const tilt=(u,v,a)=>[u*Math.cos(a)-v*Math.sin(a),u*Math.sin(a)+v*Math.cos(a)];
-  const seq=(n,fn)=>Array.from({length:n+1},(_,i)=>fn(i/n));
-  const cross=(x,y)=>{line([[x-4,y],[x+4,y]],.6);line([[x,y-4],[x,y+4]],.6)};
-  if(sphere){
-    const R=73;
-    const project=(u,v)=>{
-      const x=R*Math.cos(v)*Math.sin(u),z=R*Math.cos(v)*Math.cos(u);
-      const [y,depth]=tilt(R*Math.sin(v),z,-.28);
-      return [...tilt(x,y,.37),depth];
-    };
-    function wire(pts){
-      let last=pts[0][2]>0, chunk=[pts[0]];
-      for(let j=1;j<pts.length;j++){
-        chunk.push(pts[j]);
-        const front=pts[j][2]>0;
-        if(last!==front||j===pts.length-1){
-          line(chunk,last?.77:.125,last?.89:.75);
-          last=front;chunk=[pts[j]];
-        }
+  function review(){
+    render('./'+key,'Проверьте сообщение',category+' / Черновик');
+    const field=el('textarea');
+    field.id='draft';field.maxLength=500;field.rows=5;
+    field.setAttribute('aria-label','Текст обращения');
+    field.value=edited??'Здравствуйте! '+answers.map(a=>a[1]).join(' ');
+    const info=el('p','','notice');
+    info.setAttribute('role','status');
+    const actions=el('div','','actions');
+    const open=el('a','Открыть Telegram','action');
+    open.target='_blank';open.rel='noopener noreferrer';
+    open.prepend(icon('plane'));
+    const copy=btn('Скопировать',async()=>{
+      try{
+        await navigator.clipboard.writeText(field.value.trim());
+        info.textContent='Скопировано. Теперь можно вставить текст в чат.';
+      }catch{
+        field.focus();field.select();
+        info.textContent='Выделили текст. Скопируйте его с помощью меню устройства.';
       }
-    }
-    const orbit=t=>tilt(115*Math.cos(t*TAU),27*Math.sin(t*TAU),-.48);
-    line(seq(100,t=>orbit(.5+t/2)),.36,1.3);
-    line(seq(128,t=>[Math.cos(t*TAU)*R, Math.sin(t*TAU)*R]),.95,1.25,'rgba(8,15,2,.75)');
-    for(let j=0;j<30;j++)wire(seq(42,t=>project(time*.2+j*TAU/30,(t-.5)*Math.PI)));
-    for(let j=-8;j<=8;j++)wire(seq(85,t=>project(t*TAU,j*Math.PI/18)));
-    line(seq(80,t=>orbit(t/2)),1,1.9);
-    for(let k=0;k<4;k++){
-      const [x,y]=orbit(time*.028+k*.25);dot(x,y,4.2);
-    }
-    cross(-81,-57);cross(89,59);
-  }else if(canvas.dataset.art==='shield'){
-    const turn=.32*Math.sin(time*.59+.8);
-    const point=(u,v,depth=0)=>{
-      const a=Math.abs(u), top=-87+31*Math.sin(a*Math.PI*.5);
-      const bottom=89-45*a-51*(1-Math.sqrt(Math.max(0,1-a*a)));
-      const z=29*(1-a)+depth;
-      const [x,width]=tilt(u*72,z,turn);
-      return [x,top+(bottom-top)*v-width*.12+Math.sin(time*.9)*3];
-    };
-    const contour=d=>[...seq(48,t=>point(2*t-1,0,d)),...seq(48,t=>point(1-2*t,1,d)),point(-1,0,d)];
-    line(contour(-18),.56,1.35);
-    line(contour(0),.99,2.2,'rgba(24,36,6,.83)');
-    for(let i=1;i<13;i++)line(seq(40,t=>point(2*t-1,i/13)),.56,1.1);
-    for(let i=-9;i<=9;i++)line([point(i/10,0),point(i/10,1)],i===0?1:.56,i===0?1.9:1);
-    for(let u of [-1,0,1]) for(let v of [0,1]){
-      const [x,y]=point(u,v);dot(x,y,5);line([[x,y],point(u,v,-18)],.72);
-    }
-    cross(-94,26);cross(91,-55);
-  }else{
-    const R=48,angle=.72+Math.sin(time*.23)*.23;
-    const P=(x,y,z,s=1)=>{
-      const [u,v]=tilt(x,z,angle);
-      return [u*R*s,(y*.87+v*.49)*R*s+Math.sin(time*.86)*3];
-    };
-    const loops=(r,al,wt)=>{
-      for(let i=0;i<3;i++){
-        const face=(u,v)=>i===0?P(u,-1,v,r):i===1?P(1,v,u,r):P(u,v,1,r);
-        line([face(-1,-1),face(-1,1),face(1,1),face(1,-1),face(-1,-1)],al,wt);
+    },'action alt','copy');
+    field.oninput=()=>{
+      edited=field.value;
+      const text=edited.trim();
+      info.textContent='';
+      copy.disabled=!text;
+      if(text){
+        open.href=telegram.href+'?'+new URLSearchParams({text}).toString().replaceAll('+','%20');
+        open.removeAttribute('aria-disabled');
+      }else{
+        open.removeAttribute('href');
+        open.setAttribute('aria-disabled','true');
       }
     };
-    loops(1.16,.19,1);loops(1,.96,1.45);
-    for(let j=-5;j<=5;j++){
-      const a=j/6;
-      line([P(-1,-1,a),P(1,-1,a),P(1,1,a)],.57);
-      line([P(a,-1,-1),P(a,-1,1),P(a,1,1)],.65);
-      line([P(1,a,-1),P(1,a,1),P(-1,a,1)],.6);
+    field.oninput();
+    actions.append(open,copy);
+    view.append(el('p','Можно добавить детали. Отправку вы подтвердите в чате с @RealityNext.'),field,
+      el('p','Не указывайте пароли, ключи, коды входа или данные карт.','hint'),actions,info,
+      btn('Изменить ответы',()=>step(2),'back','back'));
+  }
+  step(1);
+}
+panel.onclose=()=>{if(!panel.open)view.replaceChildren()};
+
+// Fictional examples, with no external links.
+const examples=[
+  ['Вам пишет «поддержка»',
+   '«Добрый вечер! Мы получили заявку № 218. Чтобы подтвердить, что аккаунт ваш, пришлите код входа из Telegram».',
+   'Что выдаёт мошенника?',
+   ['Вечернее сообщение','Просьба прислать код входа','Номер заявки'],1,
+   'Код входа нужен, чтобы войти в ваш аккаунт. Даже человеку, который представился сотрудником поддержки, его сообщать нельзя.',
+   'Закройте диалог. Если хотите проверить заявку, откройте поддержку в самом приложении.'],
+  ['Посылка задерживается',
+   '«Не удалось доставить посылку. Доплатите 49 ₽ по ссылке до конца дня, иначе отправление вернётся на склад».',
+   'Как проверить, что с посылкой?',
+   ['Открыть заказ в приложении магазина','Проверить ссылку по логотипу','Запросить у отправителя другую ссылку'],0,
+   'Логотип и оформление легко скопировать. Небольшая сумма и короткий срок торопят вас ввести данные карты на чужой странице.',
+   'Откройте магазин самостоятельно и проверьте статус доставки в истории заказов.'],
+  ['Друг просит в долг',
+   '«Срочно нужны деньги, переведи на эту карту. Сейчас говорить не могу, вечером всё объясню». Аватар и имя вам знакомы.',
+   'Как убедиться, что это ваш друг?',
+   ['Сравнить аватар со старым фото','Спросить в этом же чате, точно ли это он','Позвонить по давно знакомому номеру'],2,
+   'За знакомым профилем может скрываться другой человек. Ответ в том же чате не подтвердит, кто вам пишет.',
+   'Свяжитесь с другом по сохранённому номеру. Отложите перевод до личного подтверждения.']
+];
+const seen=new Set();
+function showCases(){
+  render('./cases','Разборы','Антискам');
+  view.append(el('p','Три вымышленные ситуации. Выберите одну и попробуйте найти подвох.'));
+  list(examples.map(([title],i)=>title+(seen.has(i)?' ✓':'')),quiz);
+}
+function quiz(n){
+  const [title,sample,question,options,right,why,advice]=examples[n];
+  const label='Учебный пример / '+(n+1)+' из '+examples.length;
+  render('./cases',title,label);
+  view.append(el('blockquote',sample),el('h3',question));
+  list(options,i=>{
+    seen.add(n);
+    render('./cases',i===right?'Верно!':'Не совсем',label);
+    const actions=el('div','','actions');
+    const next=examples.map((_,j)=>(n+j+1)%examples.length).find(j=>!seen.has(j));
+    actions.append(next===undefined?btn('Все разборы',showCases,'action'):btn('Следующий разбор',()=>quiz(next),'action'),
+      btn('Сообщить о скаме',()=>startTask('trace'),'action alt'));
+    view.append(el('p',i===right?'Ваш ответ':'Верный ответ'),el('strong',options[right]),
+      el('p',why,'explain'),el('p',advice),actions,btn('К вопросу',()=>quiz(n),'back','back'));
+  });
+  view.append(btn('Все разборы',showCases,'back','back'));
+}
+$$('[data-cases]').forEach(b=>b.onclick=showCases);
+$('.solve').onclick=()=>quiz(0);
+if(new URLSearchParams(location.search).get('show')==='cases') showCases();
+
+// A quiet procedural rain loop, including single drops.
+function createRain(){
+  const buffer=audio.createBuffer(1,22050*7,22050),samples=buffer.getChannelData(0);
+  let low=0,high=0;
+  for(let n=0;n<samples.length;n++){
+    const noise=Math.random()*2-1;
+    low+=.07*(noise-low);
+    high+=.6*(noise-high);
+    samples[n]=.63*low+.16*high;
+  }
+  for(let d=0;d<460;d++){
+    const start=Math.floor(Math.random()*(samples.length-1030));
+    const pitch=.17+Math.random()*.95,weight=.07+Math.random()**3*.54;
+    for(let i=0;i<1024;i++){
+      const impact=Math.random()-.5+.43*Math.sin(i*(pitch+.000041*i));
+      samples[start+i]+=weight*impact*Math.exp(-i/133);
     }
-    loops(.59,.65,1.05);loops(.49,.24,1);
-    for(let i=0;i<8;i++){
-      const v=[i&1?1:-1,i&2?1:-1,i&4?1:-1];
-      if(v.join()==='-1,1,-1')continue;
-      const [x,y]=P(...v);dot(x,y,4.8);
-      line([P(...v,.59),P(...v,1.25)],.46,.9);
-    }
-    cross(-91,30);cross(89,-58);
+  }
+  const source=audio.createBufferSource();
+  source.buffer=buffer;source.loop=true;
+  rainLevel=audio.createGain();rainLevel.gain.value=0;
+  source.connect(rainLevel).connect(output);
+  source.start();
+  rainLevel.gain.setTargetAtTime(moving ? .031 : 0,audio.currentTime,.35);
+}
+
+const sky=$('.city'),canvas=$('#weather'),ctx=canvas.getContext('2d');
+const narrow=matchMedia('(max-width:760px)');
+let width,height,scale,left,topEdge,frame,last,time=0,visible=true,drops=[];
+let targetX=0,targetY=0,dx=0,dy=0,light=0,focusLight=0;
+const panes=[[827,537],[839,543],[852,549],[888,459],[899,465],[910,470],[848,775],[861,780],[879,728],[1648,102],[1659,98],[1704,84],[1739,373],[1706,402]];
+const eyes=[[1117,390,.43],[1237,339,-.78]];
+function fit(){
+  if(!ctx)return;
+  width=sky.clientWidth;height=sky.clientHeight;
+  const ratio=Math.min(devicePixelRatio||1,narrow.matches?1.35:1.5,2450/width);
+  canvas.width=Math.round(width*ratio);
+  canvas.height=Math.round(height*ratio);
+  ctx.setTransform(ratio,0,0,ratio,0,0);
+  scale=Math.max(width/1774,height/887);
+  left=(width-1774*scale)*(narrow.matches ? .84 : .57);
+  topEdge=(height-887*scale)*(narrow.matches ? .1 : .12);
+  const count=Math.min(narrow.matches?62:235,Math.round(width*height/5100+29));
+  drops=Array.from({length:count},(_,i)=>{
+    const depth=.34+Math.random()*.67;
+    return {x:Math.random()*(width+height*.32),y:Math.random()*height,depth,speed:(490+Math.random()*330)*depth,group:i%4};
+  });
+}
+function lights(dt){
+  ctx.save();
+  ctx.translate(left,topEdge);ctx.scale(scale,scale);
+  ctx.globalCompositeOperation='screen';
+  const flash=(time+10)%24;
+  if(flash<1.5){
+    const haze=ctx.createRadialGradient(885,152,8,885,152,585);
+    haze.addColorStop(0,'rgba(242,255,194,'+(.29*Math.sin(flash*Math.PI/1.5)**4)+')');
+    haze.addColorStop(1,'rgba(210,250,10,0)');
+    ctx.fillStyle=haze;
+    ctx.fillRect(262,0,1260,815);
+  }
+  ctx.fillStyle='#d1ff38';
+  panes.forEach(([x,y],i)=>{
+    ctx.globalAlpha=.52*Math.max(0,Math.sin(time*(1+i*.035)+i*1.82))**5;
+    ctx.fillRect(x,y,4,7);
+  });
+  const relax=1-Math.exp(-dt*9);
+  dx+=(targetX-dx)*relax;dy+=(targetY-dy)*relax;light+=(focusLight-light)*relax;
+  for(const [x,y,tilt] of eyes){
+    ctx.save();ctx.translate(x+dx*6,y+dy*4);ctx.rotate(tilt);
+    ctx.globalAlpha=.13+.07*Math.cos(time*1.61)+light*.33;
+    const glow=ctx.createRadialGradient(0,0,1,0,0,39);
+    glow.addColorStop(0,'#d7fd00');glow.addColorStop(1,'rgba(175,255,0,0)');
+    ctx.scale(1.13,.66);ctx.fillStyle=glow;ctx.fillRect(-40,-40,80,80);
+    ctx.fillStyle='#ffffcb';ctx.globalAlpha=light*.9;
+    ctx.beginPath();ctx.arc(-6+dx*3,-6+dy*3,3.2,0,Math.PI*2);ctx.fill();
+    ctx.restore();
   }
   ctx.restore();
 }
-let timer,tick=0;
-function paint(unit){
-  if(unit.canvas.id==='rain')rain(unit,tick);else geometry(unit,tick);
+function draw(now){
+  frame=requestAnimationFrame(draw);
+  if(now-last<(narrow.matches?39:31))return;
+  const dt=Math.min(.075,(now-last)/1000);
+  time+=dt;last=now;
+  ctx.clearRect(0,0,width,height);
+  lights(dt);
+  const wind=.31+.037*Math.sin(time*.62);
+  for(let group=0;group<4;group++){
+    ctx.beginPath();
+    ctx.strokeStyle='rgba(225,234,201,'+(.086+group*.036)+')';
+    ctx.lineWidth=.55+group*.175;
+    for(const d of drops){
+      if(d.group!==group)continue;
+      d.x-=d.speed*wind*dt;d.y+=d.speed*dt;
+      if(d.y>height+28||d.x<0){d.x=Math.random()*(width+height*wind);d.y=-30}
+      const len=d.depth*(narrow.matches?22:36);
+      ctx.moveTo(d.x,d.y);ctx.lineTo(d.x-wind*len,d.y+len);
+    }
+    ctx.stroke();
+  }
 }
 function plan(){
-  clearTimeout(timer);
-  if(reduce.matches||document.hidden||!units.some(u=>u.on))return;
-  timer=setTimeout(()=>requestAnimationFrame(()=>{
-    tick+=.065;
-    for(const u of units)if(u.on && (u.canvas.id!=='rain'||Math.floor(tick/.065)%3===0))paint(u);
-    plan();
-  }),50);
+  cancelAnimationFrame(frame);
+  if(!ctx)return;
+  if(moving&&visible&&!document.hidden){
+    last=performance.now();
+    frame=requestAnimationFrame(draw);
+  }else ctx.clearRect(0,0,width,height);
 }
-units.forEach(u=>{
-  fit(u);paint(u);watch.observe(u.canvas);
-  new ResizeObserver(()=>{fit(u);paint(u)}).observe(u.canvas);
-});
-document.addEventListener('visibilitychange',plan);
-reduce.addEventListener('change',plan);
-document.fonts.ready.then(()=>paint(units[0]));
-plan();
+function renderMotion(){
+  document.documentElement.classList.toggle('still',!moving);
+  const motion=$('#motion');
+  motion.setAttribute('aria-pressed',String(moving));
+  motion.title=moving?'Остановить дождь и анимацию':'Включить дождь и анимацию';
+  motion.querySelector('use').setAttribute('href',moving?'#i-pause':'#i-play');
+  if(rainLevel)rainLevel.gain.setTargetAtTime(moving ? .031 : 0,audio.currentTime,.25);
+  plan();
+}
+function toggleRain(){
+  moving=!moving;
+  try {localStorage.setItem('xmteam.motion',moving?'on':'off')} catch {}
+  renderMotion();
+  return moving;
+}
+$('#motion').onclick=toggleRain;
+reduce.addEventListener('change',()=>{moving=!reduce.matches;renderMotion()});
+if(window.ResizeObserver)new ResizeObserver(fit).observe(sky);
+else addEventListener('resize',fit);
+narrow.addEventListener('change',fit);
+document.addEventListener('pointermove',e=>{
+  if(!moving||e.pointerType!=='mouse')return;
+  const b=sky.getBoundingClientRect();
+  const x=e.clientX-b.left-(left+1176*scale),y=e.clientY-b.top-(topEdge+364*scale);
+  targetX=Math.tanh(x/190);targetY=Math.tanh(y/170);
+  focusLight=Math.max(0,1-Math.hypot(x,y)/(scale*450));
+},{passive:true});
+if(window.IntersectionObserver)new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;plan()}).observe(sky);
+document.addEventListener('visibilitychange',()=>{renderSound();plan()});
+fit();renderMotion();
