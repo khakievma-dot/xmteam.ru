@@ -31,8 +31,9 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180">
   <link rel="preload" as="image" href="night.webp" fetchpriority="high">
   <link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/golostext-cyrillic.woff2">
-  <link rel="stylesheet" href="style.css?v=b12390c4ddf4">
-  <script src="main.js?v=ecd57b6ea3d4" defer></script>
+  <link rel="stylesheet" href="style.css?v=f921ed9288ad">
+  <script src="ctf.js?v=40d75567a758" defer></script>
+  <script src="main.js?v=9bc9e50c3a08" defer></script>
 </head>
 <body>
   <svg aria-hidden="true" focusable="false" class="icons" xmlns="http://www.w3.org/2000/svg">
@@ -91,6 +92,7 @@
           <button data-task="guard"><svg class="icon " aria-hidden="true"><use href="#i-guard"/></svg>Проверить защиту<svg class="icon go" aria-hidden="true"><use href="#i-go"/></svg></button>
           <button data-task="trace"><svg class="icon " aria-hidden="true"><use href="#i-trace"/></svg>Сообщить о скаме<svg class="icon go" aria-hidden="true"><use href="#i-go"/></svg></button>
         </div>
+        <button id="hack" class="hack" aria-haspopup="dialog"><span>./hackme</span><span id="hack-text">Взломайте нас</span><b id="hack-score">0/5</b></button>
         <noscript>Для интерактивных заданий включите JavaScript или напишите <a href="https://t.me/RealityNext">@RealityNext</a>.</noscript>
       </div>
     </section>
@@ -125,6 +127,7 @@
       </div>
     </section>
   </main>
+  <!-- Читаете чужой исходник? Наш человек. Держите первый флаг: xm{source_is_open} -->
   <footer>
     <div class="wrap foot">
       <span>© 2026 XMTEAM</span>
@@ -145,11 +148,11 @@
     <div class="screen" aria-live="polite" role="log" aria-label="История команд" tabindex="0"></div>
     <form class="shell" autocomplete="off">
       <label for="command">guest@xmteam:~$</label>
-      <input id="command" type="text" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" enterkeyhint="go" aria-label="Введите команду" maxlength="120">
+      <input id="command" type="text" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" enterkeyhint="go" aria-label="Введите команду" maxlength="400">
       <button type="submit" aria-label="Выполнить команду">Enter</button>
     </form>
     <div class="shortcuts" aria-label="Быстрые команды">
-      <button>help</button><button>whoami</button><button>ls</button><button>build</button><button>guard</button><button>trace</button><button>cases</button><button>contact</button><button>clear</button>
+      <button>help</button><button>hackme</button><button>hint</button><button>whoami</button><button>ls</button><button>build</button><button>guard</button><button>trace</button><button>cases</button><button>contact</button><button>clear</button>
     </div>
   </dialog>
 </body>

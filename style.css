@@ -93,6 +93,10 @@ h1 span{margin-left:.06em}
 .tasks .active .icon{color:inherit}
 .tasks .active:hover .go{transform:translate(2px,-2px)}
 .tasks button:focus-visible{outline-offset:1px}
+.hack{display:flex;align-items:center;gap:.75em;min-height:44px;margin-top:clamp(.6rem,1.2vw,1.6rem);font:600 clamp(.95rem,1.25vw,1.7rem)/1.4 var(--mono);letter-spacing:-.035em;text-shadow:0 2px 6px #000}
+.hack>:first-child,.hack b{color:var(--acid)}
+.hack b{font-weight:600}
+.hack:hover #hack-text{text-decoration:underline;text-underline-offset:.25em}
 .feature{background:#090909;border-top:1px solid #a4a39e;flex:1;display:grid}
 .teaser{min-height:var(--tease);gap:clamp(1.4rem,3vw,4.5rem);padding-block:.8rem}
 .messages{width:clamp(7.4rem,12.25vw,16.5rem);height:auto;flex:none}
@@ -252,6 +256,8 @@ blockquote{margin-top:1.35rem;padding:1rem 1.15rem;background:#1c1e19;border-lef
 }
 html.still{scroll-behavior:auto}
 .still *, .still *::before,.still *::after{animation:none!important;transition:none!important}
+html.pwned{--acid:#d79bff}
+html.pwned .city,html.pwned .logo img{filter:hue-rotate(205deg)}
 html.mono .city{filter:grayscale(1)}
 html.mono{--acid:#ebebe7}
 @media(prefers-reduced-motion:reduce){

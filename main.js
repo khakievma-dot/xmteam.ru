@@ -138,11 +138,12 @@ function run(value){
   pos=historyList.length; draft='';input.value='';
   line('$ '+raw,true);
   if(topics.has(cmd)){startTask(cmd);return}
+  if(ctf.handle(raw))return;
   switch(cmd){
     case 'help': case '?':
-      line('whoami   О команде\nls       Что умеем\nbuild    Разработка\nguard    Защита\ntrace    Антискам\ncases    Разборы\nrain     Включить или остановить дождь\ncontact  Наш Telegram\nclear    Очистить экран\nexit     Закрыть терминал');
+      line('hackme   Взломать нас: пять флагов\nhint     Подсказка\nwhoami   О команде\nls       Файлы\nskills   Что умеем\nbuild    Разработка\nguard    Защита\ntrace    Антискам\ncases    Разборы\nrain     Включить или остановить дождь\ncontact  Наш Telegram\nclear    Очистить экран\nexit     Закрыть терминал');
       break;
-    case 'ls':case 'skills':
+    case 'skills':
       for(const [key,[name]] of topics)line(key.padEnd(9)+name);
       break;
     case 'whoami':case 'about':
@@ -168,6 +169,9 @@ if(new URLSearchParams(location.search).get('show')==='whoami'){
   show(terminal);
   run('whoami');
 }
+const openHack=()=>{show(terminal);run('hackme')};
+$('#hack').onclick=openHack;
+if(new URLSearchParams(location.search).get('show')==='hackme')openHack();
 $('#cat').addEventListener('click',()=>{show(terminal);run('meow')});
 $('.shell').onsubmit=e=>{e.preventDefault();run(input.value);if(terminal.open)input.focus()};
 $$('.shortcuts button').forEach(btn=>btn.onclick=()=>{run(btn.textContent);if(terminal.open&&matchMedia('(pointer:fine)').matches)input.focus()});
