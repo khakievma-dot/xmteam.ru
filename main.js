@@ -429,6 +429,30 @@ let width,height,scale,left,topEdge,frame,last,time=0,visible=true,drops=[];
 let targetX=0,targetY=0,dx=0,dy=0,light=0,focusLight=0;
 const panes=[[827,537],[839,543],[852,549],[888,459],[899,465],[910,470],[848,775],[861,780],[879,728],[1648,102],[1659,98],[1704,84],[1739,373],[1706,402]];
 const eyes=[[1117,390,.43],[1237,339,-.78]];
+const lids=new Image();lids.src='lids.webp';
+let blinkAt=2.5;
+// 0 is open, 1 is closed. Some blinks come in pairs.
+function lidAt(){
+  const t=time-blinkAt;
+  if(t<0)return 0;
+  if(t<.09)return t/.09;
+  if(t<.15)return 1;
+  if(t<.31)return 1-(t-.15)/.16;
+  blinkAt=time+(Math.random()<.2?.12:2.8+Math.random()*4.5);
+  return 0;
+}
+function drawLids(lid){
+  for(const [x,y,tilt] of eyes){
+    ctx.save();
+    ctx.translate(x,y);ctx.rotate(tilt);
+    ctx.beginPath();ctx.rect(-75,-60,150,lid<1?38+lid*42:120);ctx.clip();
+    ctx.rotate(-tilt);ctx.translate(-x,-y);
+    // Keep each lid on its own side of the nose.
+    const left=x<1180?0:120;
+    ctx.drawImage(lids,left,0,left?110:120,120,1060+left,296,left?110:120,120);
+    ctx.restore();
+  }
+}
 function fit(){
   if(!ctx)return;
   width=sky.clientWidth;height=sky.clientHeight;
@@ -448,6 +472,8 @@ function fit(){
 function lights(dt){
   ctx.save();
   ctx.translate(left,topEdge);ctx.scale(scale,scale);
+  const lid=lids.complete&&lids.naturalWidth?lidAt():0;
+  if(lid)drawLids(lid);
   ctx.globalCompositeOperation='screen';
   const flash=(time+10)%24;
   if(flash<1.5){
@@ -466,11 +492,11 @@ function lights(dt){
   dx+=(targetX-dx)*relax;dy+=(targetY-dy)*relax;light+=(focusLight-light)*relax;
   for(const [x,y,tilt] of eyes){
     ctx.save();ctx.translate(x+dx*6,y+dy*4);ctx.rotate(tilt);
-    ctx.globalAlpha=.13+.07*Math.cos(time*1.61)+light*.33;
+    ctx.globalAlpha=(.13+.07*Math.cos(time*1.61)+light*.33)*(1-lid);
     const glow=ctx.createRadialGradient(0,0,1,0,0,39);
     glow.addColorStop(0,'#d7fd00');glow.addColorStop(1,'rgba(175,255,0,0)');
     ctx.scale(1.13,.66);ctx.fillStyle=glow;ctx.fillRect(-40,-40,80,80);
-    ctx.fillStyle='#ffffcb';ctx.globalAlpha=light*.9;
+    ctx.fillStyle='#ffffcb';ctx.globalAlpha=light*.9*(lid<.5?1:0);
     ctx.beginPath();ctx.arc(-6+dx*3,-6+dy*3,3.2,0,Math.PI*2);ctx.fill();
     ctx.restore();
   }
