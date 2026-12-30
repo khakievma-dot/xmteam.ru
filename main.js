@@ -4,10 +4,11 @@ const $$ = s => [...document.querySelectorAll(s)];
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 const nav = $('#nav'), menu = $('#hamburger'), terminal = $('#terminal');
 const screenLog = $('.screen'), input = $('#command');
-const telegram = $('.handle');
 const topics = new Map([['build',['Разработка']],['guard',['Защита']],['trace',['Антискам']]]);
 function contactLink(){
-  line('Telegram · '+telegram.textContent.trim(),false,telegram.href);
+  if(gate.passed) return line('Telegram · '+gate.name(),false,gate.url());
+  line('Контакт за тремя замками.');
+  gate.request();
 }
 
 const sound = $('#sound');
@@ -315,8 +316,8 @@ function startTask(key){
     const info=el('p','','notice');
     info.setAttribute('role','status');
     const actions=el('div','','actions');
-    const open=el('a','Открыть Telegram','action');
-    open.target='_blank';open.rel='noopener noreferrer';
+    const open=gate.passed?el('a','Открыть Telegram','action'):btn('Написать нам',()=>gate.request(review),'action');
+    if(gate.passed){open.target='_blank';open.rel='noopener noreferrer'}
     open.prepend(icon('plane'));
     const copy=btn('Скопировать',async()=>{
       try{
@@ -332,8 +333,9 @@ function startTask(key){
       const text=edited.trim();
       info.textContent='';
       copy.disabled=!text;
-      if(text){
-        open.href=telegram.href+'?'+new URLSearchParams({text}).toString().replaceAll('+','%20');
+      if(!gate.passed) open.disabled=!text;
+      else if(text){
+        open.href=gate.url(text);
         open.removeAttribute('aria-disabled');
       }else{
         open.removeAttribute('href');
@@ -342,7 +344,7 @@ function startTask(key){
     };
     field.oninput();
     actions.append(open,copy);
-    view.append(el('p','Можно добавить детали. Отправку вы подтвердите в чате с @RealityNext.'),field,
+    view.append(el('p','Можно добавить детали. '+(gate.passed?'Отправку вы подтвердите в чате с '+gate.name()+'.':'Дальше короткая проверка на внимательность, черновик сохранится.')),field,
       el('p','Не указывайте пароли, ключи, коды входа или данные карт.','hint'),actions,info,
       btn('Изменить ответы',()=>step(2),'back','back'));
   }
