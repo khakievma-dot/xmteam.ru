@@ -90,18 +90,18 @@ const ctf = (() => {
     line(status());
   }
   function finish(){
-    gate.unlock();
+    gate.unlock(true,state.time/1000);
     const minutes=Math.max(1,Math.round(state.time/60000));
     const spent=minutes<60?minutes+' мин':minutes<1440?Math.round(minutes/60)+' ч':Math.round(minutes/1440)+' дн';
     render('./hackme','Кот взломан!','CTF / 5 из 5');
     const actions=el('div','','actions');
     const write=el('a','Написать в Telegram','action');
     write.target='_blank';write.rel='noopener noreferrer';
-    write.href=gate.url('Привет! XMTEAM CTF пройден: 5 флагов из 5, время: '+spent+'.');
+    write.href=gate.url(gate.signed('Привет! XMTEAM CTF пройден: 5 флагов из 5, время: '+spent+'.'));
     write.prepend(icon('plane'));
     actions.append(write,btn('Увидеть кота',()=>panel.close(),'action alt'));
     view.append(el('p','Все пять флагов ваши. Время: '+spent+'. Кот готов снять капюшон.'),
-      el('p','Наш контакт открыт без проверки: вы её уже прошли. Вернуть капюшон или снова снять: команда neon в терминале.'),actions);
+      el('p','Наш контакт открыт, а в сообщении будет ваш код допуска '+gate.code+'. Вернуть капюшон или снова снять: команда neon в терминале.'),actions);
     preload();
     panel.addEventListener('close',()=>{
       diver.leave();
@@ -282,7 +282,7 @@ const ctf = (() => {
 
   window.cat={wake};
   console.log('%c /\\_/\\\n( -.- ) zZ\n > ^ <\n\n'+mumble,'color:#b4d600;font:14px monospace');
-  if(won()) theme(true);
+  if(won()){theme(true);gate.unlock(true,state.time/1000)}
   paint();
   return {handle};
 })();

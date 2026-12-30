@@ -6,8 +6,8 @@ const nav = $('#nav'), menu = $('#hamburger'), terminal = $('#terminal');
 const screenLog = $('.screen'), input = $('#command');
 const topics = new Map([['build',['Разработка']],['guard',['Защита']],['trace',['Антискам']]]);
 function contactLink(){
-  if(gate.passed) return line('Telegram · '+gate.name(),false,gate.url());
-  line('Контакт за тремя замками.');
+  if(gate.passed) return line('Telegram · '+gate.name(),false,gate.url(gate.signed()));
+  line('Контакт за четырьмя замками.');
   gate.request();
 }
 
@@ -139,6 +139,7 @@ function run(value){
   pos=historyList.length; draft='';input.value='';
   line('$ '+raw,true);
   if(topics.has(cmd)){startTask(cmd);return}
+  if(/^check\s/.test(cmd))return gate.report(raw.slice(6));
   if(ctf.handle(raw))return;
   switch(cmd){
     case 'help': case '?':
@@ -173,6 +174,8 @@ if(new URLSearchParams(location.search).get('show')==='whoami'){
 const openHack=()=>{show(terminal);run('hackme')};
 $('#hack').onclick=()=>dive(openHack);
 if(new URLSearchParams(location.search).get('show')==='hackme')openHack();
+const inspected=new URLSearchParams(location.search).get('check');
+if(inspected){show(terminal);run('check '+inspected.slice(0,40))}
 $('#cat').addEventListener('click',()=>dive(()=>{show(terminal);run('meow')}));
 $('.shell').onsubmit=e=>{e.preventDefault();run(input.value);if(terminal.open)input.focus()};
 $$('.shortcuts button').forEach(btn=>btn.onclick=()=>{run(btn.textContent);if(terminal.open&&matchMedia('(pointer:fine)').matches)input.focus()});
@@ -303,7 +306,7 @@ function startTask(key){
       if(answers[n-1]!==options[i]) edited=undefined;
       answers[n-1]=options[i];
       if(n===1) step(2);
-      else if(options[i][2]) alarm.raise(review);
+      else if(options[i][2]) gate.warn(()=>alarm.raise(review),()=>step(2),()=>gate.request(review));
       else{alarm.calm();review()}
     });
     if(n===2) view.append(btn('Назад',()=>step(1),'back','back'));
@@ -316,6 +319,10 @@ function startTask(key){
     field.id='draft';field.maxLength=500;field.rows=5;
     field.setAttribute('aria-label','Текст обращения');
     field.value=edited??'Здравствуйте! '+answers.map(a=>a[1]).join(' ');
+    const letter=()=>{
+      const text=field.value.trim();
+      return urgent?gate.emergency(text):gate.signed(text);
+    };
     const info=el('p','','notice');
     info.setAttribute('role','status');
     const actions=el('div','','actions');
@@ -324,7 +331,7 @@ function startTask(key){
     open.prepend(icon('plane'));
     const copy=btn('Скопировать',async()=>{
       try{
-        await navigator.clipboard.writeText(field.value.trim());
+        await navigator.clipboard.writeText(letter());
         info.textContent='Скопировано. Теперь можно вставить текст в чат.';
       }catch{
         field.focus();field.select();
@@ -338,7 +345,7 @@ function startTask(key){
       copy.disabled=!text;
       if(!direct) open.disabled=!text;
       else if(text){
-        open.href=gate.url(text);
+        open.href=gate.url(letter());
         open.removeAttribute('aria-disabled');
       }else{
         open.removeAttribute('href');
@@ -347,7 +354,7 @@ function startTask(key){
     };
     field.oninput();
     actions.append(open,copy);
-    view.append(el('p',urgent?'Проверка не нужна. '+urgent:'Можно добавить детали. '+(gate.passed?'Отправку вы подтвердите в чате с '+gate.name()+'.':'Дальше короткая проверка на внимательность, черновик сохранится.')),field,
+    view.append(el('p',urgent?urgent+(gate.passed?'':' В сообщении будет пометка «Экстренный вызов».'):'Можно добавить детали. '+(gate.passed?'К сообщению добавится ваш код допуска '+gate.code+'.':'Дальше проверка из четырёх замков, черновик сохранится.')),field,
       el('p','Не указывайте пароли, ключи, коды входа или данные карт.','hint'),actions,info,
       btn('Изменить ответы',()=>step(2),'back','back'));
   }
