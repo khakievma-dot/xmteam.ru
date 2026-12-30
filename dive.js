@@ -115,6 +115,6 @@ const diver=(()=>{
     whoosh(260,80,.4);
     fly(1,0,480,leave);
   }));
-  return {dive,leave};
+  return {dive,leave,get busy(){return busy}};
 })();
 const dive=diver.dive;

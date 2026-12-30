@@ -268,9 +268,9 @@ const flows={
     ['Что происходит?',[
       ['Готовлюсь к запуску','Хочу проверить защиту перед запуском. С чего начнём?'],
       ['Нужна плановая проверка','Хочу провести плановую проверку и понять, что стоит исправить.'],
-      ['Сайт падает, похоже на DDoS','Сайт падает, похоже на DDoS. Нужна помощь с отражением атаки.'],
+      ['Сайт падает, похоже на DDoS','Срочно! Сайт падает, похоже на DDoS. Нужна помощь с отражением атаки.','Пока ждёте ответа, не выключайте сервер и сохраните логи.'],
       ['Есть подозрительная активность','Есть признаки посторонней активности. Поможете разобраться, что произошло?'],
-      ['Потерян доступ','Доступ потерян. Нужна помощь с восстановлением и проверкой безопасности.']
+      ['Потерян доступ','Срочно! Доступ потерян. Нужна помощь с восстановлением и проверкой безопасности.','Пока ждёте ответа, ничего не удаляйте и смените пароль от почты, если она ещё доступна.']
     ]]
   ],
   trace:[
@@ -285,7 +285,7 @@ const flows={
       ['Предлагают перейти по ссылке','Мне прислали подозрительную ссылку. Поможете разобраться?'],
       ['Просят деньги','У меня просят перевести деньги. Хочу проверить, нет ли тут обмана.'],
       ['Запрашивают данные или код','У меня запросили личные данные или код. Хочу разобраться в ситуации.'],
-      ['Уже есть ущерб','Ущерб уже есть. Подскажите, какие доказательства сохранить для жалобы?'],
+      ['Уже есть ущерб','Срочно! Ущерб уже есть. Подскажите, какие доказательства сохранить для жалобы?','Если списали деньги, сначала позвоните в банк по номеру с карты. Переписку не удаляйте.'],
       ['Другая ситуация','Нужна помощь с разбором ситуации и подготовкой жалобы.']
     ]]
   ]
@@ -303,12 +303,15 @@ function startTask(key){
       if(answers[n-1]!==options[i]) edited=undefined;
       answers[n-1]=options[i];
       if(n===1) step(2);
-      else review();
+      else if(options[i][2]) alarm.raise(review);
+      else{alarm.calm();review()}
     });
     if(n===2) view.append(btn('Назад',()=>step(1),'back','back'));
   }
   function review(){
-    render('./'+key,'Проверьте сообщение',category+' / Черновик');
+    // Третий элемент ответа есть только у экстренных случаев: им проверка не нужна.
+    const urgent=answers[1][2], direct=gate.passed||!!urgent;
+    render('./'+key,urgent?'Пишите сразу':'Проверьте сообщение',category+(urgent?' / Срочно':' / Черновик'));
     const field=el('textarea');
     field.id='draft';field.maxLength=500;field.rows=5;
     field.setAttribute('aria-label','Текст обращения');
@@ -316,8 +319,8 @@ function startTask(key){
     const info=el('p','','notice');
     info.setAttribute('role','status');
     const actions=el('div','','actions');
-    const open=gate.passed?el('a','Открыть Telegram','action'):btn('Написать нам',()=>gate.request(review),'action');
-    if(gate.passed){open.target='_blank';open.rel='noopener noreferrer'}
+    const open=direct?el('a','Открыть Telegram','action'):btn('Написать нам',()=>gate.request(review),'action');
+    if(direct){open.target='_blank';open.rel='noopener noreferrer'}
     open.prepend(icon('plane'));
     const copy=btn('Скопировать',async()=>{
       try{
@@ -333,7 +336,7 @@ function startTask(key){
       const text=edited.trim();
       info.textContent='';
       copy.disabled=!text;
-      if(!gate.passed) open.disabled=!text;
+      if(!direct) open.disabled=!text;
       else if(text){
         open.href=gate.url(text);
         open.removeAttribute('aria-disabled');
@@ -344,7 +347,7 @@ function startTask(key){
     };
     field.oninput();
     actions.append(open,copy);
-    view.append(el('p','Можно добавить детали. '+(gate.passed?'Отправку вы подтвердите в чате с '+gate.name()+'.':'Дальше короткая проверка на внимательность, черновик сохранится.')),field,
+    view.append(el('p',urgent?'Проверка не нужна. '+urgent:'Можно добавить детали. '+(gate.passed?'Отправку вы подтвердите в чате с '+gate.name()+'.':'Дальше короткая проверка на внимательность, черновик сохранится.')),field,
       el('p','Не указывайте пароли, ключи, коды входа или данные карт.','hint'),actions,info,
       btn('Изменить ответы',()=>step(2),'back','back'));
   }
@@ -447,7 +450,8 @@ function lights(dt){
   ctx.save();
   ctx.translate(left,topEdge);ctx.scale(scale,scale);
   const lid=lids.complete&&lids.naturalWidth?Math.max(lidAt(),dozeAt(dt)):0;
-  if(lid)drawLids(lid);
+  const shocked=alarm.face(ctx);
+  if(lid&&!shocked)drawLids(lid);
   ctx.globalCompositeOperation='screen';
   const flash=(time+10)%24;
   if(flash<1.5){
@@ -464,7 +468,7 @@ function lights(dt){
   });
   const relax=1-Math.exp(-dt*9);
   dx+=(targetX-dx)*relax;dy+=(targetY-dy)*relax;light+=(focusLight-light)*relax;
-  for(const [x,y,tilt] of eyes){
+  if(!shocked) for(const [x,y,tilt] of eyes){
     ctx.save();ctx.translate(x+dx*6,y+dy*4);ctx.rotate(tilt);
     ctx.globalAlpha=(.13+.07*Math.cos(time*1.61)+light*.33)*(1-lid);
     const glow=ctx.createRadialGradient(0,0,1,0,0,39);
