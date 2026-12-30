@@ -206,6 +206,8 @@ html.sos .city,html.sos .logo img,html.sos #dive{filter:hue-rotate(280deg) satur
 @keyframes beacon{from{opacity:.15}}
 .curtain p{width:100%;padding:1rem;border-block:14px solid;border-image:repeating-linear-gradient(-45deg,#ff5a45 0 16px,#080808 16px 32px) 14;background:#080808;color:#fff;font-weight:800;font-size:clamp(1.3rem,3.4vw,2.6rem);line-height:1.15;letter-spacing:-.02em;text-transform:uppercase}
 .curtain small{color:#d8d9d4;background:#080808cc;padding:.2rem .7rem}
+.panic{display:flex;align-items:center;justify-content:center;gap:.6rem;width:100%;min-height:3.15rem;margin-top:1.3rem;padding:.7rem 1rem;border:1px solid #ff5a45;color:#ff8a74;font-weight:650;letter-spacing:-.02em}
+.panic:hover{background:#ff5a45;color:#080808}
 .signal{display:block;margin-top:1.1rem;padding:1.1rem;min-height:5.6rem;background:#080908;border:1px solid #393b35;font:500 1.15rem/1.5 var(--mono);color:var(--acid)}
 .dial{width:100%;height:44px;margin:.6rem 0 .9rem;accent-color:var(--acid);cursor:pointer}
 .lock .action{width:100%}

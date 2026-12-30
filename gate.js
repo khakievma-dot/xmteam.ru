@@ -11,7 +11,7 @@ const gate=(()=>{
     '10:05  Оля   Казань     Android',
     '10:20  Иван  Москва     Linux'
   ];
-  let passed=false, level=0, misses=0, lockedUntil=0, after;
+  let passed=false, level=0, misses=0, lockedUntil=0, after, draft='';
   try{passed=localStorage.getItem(key)==='1'}catch{}
 
   const url=text=>'https://t.me/'+name+(text?'?text='+encodeURIComponent(text):'');
@@ -126,11 +126,24 @@ const gate=(()=>{
       view.append(seen,el('p','Сообщение: «'+turn(11)+'».'));
       box.append(form);
     }else return open();
-    view.append(box,note);
+    const help=btn('Срочно нужна защита',()=>alarm.raise(urgent,true),'panic');
+    help.prepend(icon('siren'));
+    view.append(box,note,help);
     if(Date.now()<lockedUntil) freeze(note,'Рано.');
   }
-  // next: что открыть после проверки вместо страницы с контактом.
-  function request(next){after=next;ask()}
+  // Для тех, у кого горит: проверка пропускается, ник в шапке не открывается.
+  function urgent(){
+    const text='Срочно нужна защита! '+(draft.trim()||'Здравствуйте! Что случилось: ');
+    render('./sos','Пишите сразу','Контакт / Срочно');
+    const actions=el('div','','actions'), link=el('a','Открыть Telegram','action');
+    link.href=url(text);link.target='_blank';link.rel='noopener noreferrer';link.prepend(icon('plane'));
+    actions.append(link);
+    view.append(el('p','Проверка не нужна. В сообщении напишите, что сломалось, когда заметили и адрес сайта.'),
+      el('p','Пока ждёте ответа, ничего не удаляйте и сохраните логи.'),
+      el('p','Не указывайте пароли, ключи и коды входа.','hint'),actions);
+  }
+  // next: что открыть после проверки вместо страницы с контактом. text: черновик заявки.
+  function request(next,text=''){after=next;draft=text;ask()}
 
   paint();
   if(!passed) document.querySelector('.handle').onclick=()=>{if(!passed)dive(()=>request())};

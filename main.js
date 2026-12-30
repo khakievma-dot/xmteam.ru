@@ -319,7 +319,7 @@ function startTask(key){
     const info=el('p','','notice');
     info.setAttribute('role','status');
     const actions=el('div','','actions');
-    const open=direct?el('a','Открыть Telegram','action'):btn('Написать нам',()=>gate.request(review),'action');
+    const open=direct?el('a','Открыть Telegram','action'):btn('Написать нам',()=>gate.request(review,field.value),'action');
     if(direct){open.target='_blank';open.rel='noopener noreferrer'}
     open.prepend(icon('plane'));
     const copy=btn('Скопировать',async()=>{

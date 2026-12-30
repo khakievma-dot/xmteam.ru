@@ -4,14 +4,17 @@ const alarm=(()=>{
   const root=document.documentElement;
   let running=false, since=-1, wail;
 
-  function siren(length=3.4){
+  // Перегруз делает сирену плотной и громкой, но не даёт сигналу хрипеть за пределом.
+  const crush=Float32Array.from({length:1025},(_,i)=>Math.tanh((i/512-1)*3.2));
+  function siren(loud,length=3.8){
     hush();
     if(!soundEnabled||!output||audio.state==='closed') return;
-    const at=audio.currentTime, amp=audio.createGain(), soft=audio.createBiquadFilter();
-    soft.type='lowpass';soft.frequency.value=2600;
+    const at=audio.currentTime, amp=audio.createGain(), soft=audio.createBiquadFilter(), press=audio.createWaveShaper(), level=audio.createGain();
+    soft.type='lowpass';soft.frequency.value=4200;
+    press.curve=crush;level.gain.value=loud?.9:.62;
     amp.gain.setValueAtTime(.0001,at);
-    amp.gain.exponentialRampToValueAtTime(.2,at+.12);
-    amp.gain.setValueAtTime(.2,at+length-.6);
+    amp.gain.exponentialRampToValueAtTime(.5,at+.2);
+    amp.gain.setValueAtTime(.5,at+length-.6);
     amp.gain.exponentialRampToValueAtTime(.0001,at+length);
     const voices=[1,1.007].map(tune=>{
       const osc=audio.createOscillator();
@@ -21,7 +24,7 @@ const alarm=(()=>{
       osc.connect(soft);osc.start(at);osc.stop(at+length+.05);
       return osc;
     });
-    soft.connect(amp);amp.connect(output);
+    soft.connect(amp).connect(press).connect(level).connect(output);
     wail={voices,amp};
   }
   function hush(){
@@ -77,9 +80,9 @@ const alarm=(()=>{
   });
   async function landed(){while(diver.busy) await sleep(30)}
 
-  async function raise(next){
+  async function raise(next,loud=false){
     if(running) return;
-    siren();
+    siren(loud);
     root.classList.add('sos');
     if(!moving) return next();
     running=true;
