@@ -160,7 +160,7 @@ const ctf = (() => {
   }
 
   const mumble='Кот спит. Не вздумайте вызывать cat.wake()';
-  const wake = () => atob('eG17Y2F0c19uZXZlcl9zbGVlcH0=');
+  const wake = () => (stir(),atob('eG17Y2F0c19uZXZlcl9zbGVlcH0='));
   // Каждая команда получает аргументы и вывод предыдущей.
   const commands = {
     ls(args){

@@ -441,6 +441,21 @@ function lidAt(){
   blinkAt=time+(Math.random()<.2?.12:2.8+Math.random()*4.5);
   return 0;
 }
+// After a quiet minute the cat nods, catches itself, then falls asleep.
+const nap=60;
+let stirred=0,doze=0;
+function stir(){stirred=time}
+function dozeAt(dt){
+  const t=time-stirred-nap;
+  if(t<0) return doze=Math.max(0,doze-dt/.22);
+  const ease=(from,to,at,span)=>{
+    const k=Math.max(0,Math.min(1,(t-at)/span));
+    return from+(to-from)*k*k*(3-2*k);
+  };
+  return doze=t<2.4?ease(0,.6,0,1.8):t<3.2?ease(.6,.2,2.4,.35):ease(.2,1,3.2,2.2);
+}
+for(const type of ['pointermove','pointerdown','keydown','wheel','touchmove','scroll'])
+  document.addEventListener(type,stir,{passive:true,capture:true});
 function drawLids(lid){
   for(const [x,y,tilt] of eyes){
     ctx.save();
@@ -472,7 +487,7 @@ function fit(){
 function lights(dt){
   ctx.save();
   ctx.translate(left,topEdge);ctx.scale(scale,scale);
-  const lid=lids.complete&&lids.naturalWidth?lidAt():0;
+  const lid=lids.complete&&lids.naturalWidth?Math.max(lidAt(),dozeAt(dt)):0;
   if(lid)drawLids(lid);
   ctx.globalCompositeOperation='screen';
   const flash=(time+10)%24;
