@@ -60,7 +60,20 @@ const ctf = (() => {
     document.querySelector('#hack-text').textContent=won()?'Вы взломали кота':'Взломайте нас';
     document.querySelector('.shell label').textContent=(admin?'admin':'guest')+'@xmteam:~'+(dir?'/'+dir:'')+'$';
   }
-  const theme = on => document.documentElement.classList.toggle('pwned',on);
+  // Кот без капюшона загружается только для тех, кто дошёл до конца.
+  let bare;
+  function preload(){
+    if(bare) return;
+    bare=new Image();bare.alt='';bare.className='bare';bare.draggable=false;bare.src='unhooded.webp';
+    document.querySelector('.city img').after(bare);
+  }
+  function theme(on=!document.documentElement.classList.contains('pwned'),flash=false){
+    const root=document.documentElement;
+    if(on) preload();
+    root.classList.remove('strike');
+    if(flash) requestAnimationFrame(()=>root.classList.add('strike'));
+    return root.classList.toggle('pwned',on);
+  }
 
   function status(){
     return names.map((name,i)=>(state.found.includes(i)?'[x] ':'[ ] ')+name).join('\n')+
@@ -72,12 +85,11 @@ const ctf = (() => {
   function intro(){
     begin();
     line('XMTEAM CTF',true);
-    line(won()?'Все флаги найдены. neon меняет цвет города, hackme reset начинает заново.'
+    line(won()?'Все флаги найдены. neon надевает и снимает капюшон, hackme reset начинает заново.'
       :'Кот спрятал на сайте пять флагов вида xm{...}. Найдите их и введите сюда.\nНачните с ls и cat readme.txt. Застряли? hint');
     line(status());
   }
   function finish(){
-    theme(true);
     const minutes=Math.max(1,Math.round(state.time/60000));
     const spent=minutes<60?minutes+' мин':minutes<1440?Math.round(minutes/60)+' ч':Math.round(minutes/1440)+' дн';
     render('./hackme','Кот взломан!','CTF / 5 из 5');
@@ -86,9 +98,14 @@ const ctf = (() => {
     write.target='_blank';write.rel='noopener noreferrer';
     write.href=telegram.href+'?text='+encodeURIComponent('Привет! XMTEAM CTF пройден: 5 флагов из 5, время: '+spent+'.');
     write.prepend(icon('plane'));
-    actions.append(write,btn('Посмотреть на город',()=>{panel.close();scrollTo(0,0)},'action alt'));
-    view.append(el('p','Все пять флагов ваши. Время: '+spent+'. Город сменил цвет в вашу честь.'),
-      el('p','Напишите нам, будем знакомы. Цвет переключает команда neon в терминале.'),actions);
+    actions.append(write,btn('Увидеть кота',()=>panel.close(),'action alt'));
+    view.append(el('p','Все пять флагов ваши. Время: '+spent+'. Кот готов снять капюшон.'),
+      el('p','Напишите нам, будем знакомы. Вернуть капюшон или снова снять: команда neon в терминале.'),actions);
+    preload();
+    panel.addEventListener('close',()=>{
+      if(!won()) return;
+      scrollTo(0,0);theme(true,true);
+    },{once:true});
     [523,659,784,1047].forEach((f,i)=>chirp(f,.22,.05,i*.11));
   }
   function submit(text){
@@ -229,8 +246,8 @@ const ctf = (() => {
       intro();
     },
     neon(){
-      if(!won()) throw 'Этот цвет открывается за пять флагов. Начать: hackme';
-      return theme()?'Город в неоне.':'Цвет возвращён.';
+      if(!won()) throw 'Кот снимает капюшон только за пять флагов. Начать: hackme';
+      return theme()?'Капюшон снят, город в неоне.':'Капюшон на месте.';
     }
   };
   commands['./hackme']=commands.ctf=commands.hackme;
