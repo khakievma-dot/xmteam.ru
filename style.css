@@ -192,6 +192,31 @@ blockquote{margin-top:1.35rem;padding:1rem 1.15rem;background:#1c1e19;border-lef
 .marks li{border-left:3px solid var(--acid);padding-left:.9rem;line-height:1.45}
 .marks q{display:block;color:#f1f3eb;quotes:"«" "»" "„" "“"}
 .marks span{color:#bbbcb7}
+#dive{position:fixed;inset:0;width:100%;height:100%;z-index:50;pointer-events:none}
+#dive[hidden]{display:none}
+html.pwned #dive{filter:hue-rotate(205deg)}
+html.mono #dive{filter:grayscale(1)}
+#dive:not([hidden])~dialog::backdrop,body:has(#dive:not([hidden])) dialog::backdrop{background:#02030280;backdrop-filter:none}
+.alarm{display:flex;gap:.95rem;margin-top:1.1rem;padding:.9rem 1rem;background:#1d1210;border-left:3px solid #ff6a50;line-height:1.45}
+.alarm b{font:600 1rem/1.5 var(--mono);color:#ff8a74}
+#view .evidence{margin-top:1rem;border:1px solid #393b35;background:#080908;font:400 .84rem/1.5 var(--mono)}
+.evidence-file{padding:.55rem .85rem;color:#a3a69c;background:#161914;border-bottom:1px solid #30352d;overflow-wrap:anywhere}
+.row{display:block;width:100%;padding:.6rem .85rem;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;color:#cdd2c6;outline-offset:-2px}
+.row+.row{border-top:1px solid #1d201a}
+@media(hover:hover){.row:not(:disabled,.miss):hover{background:#1b2010;color:#fff}}
+.row:disabled{cursor:default;color:#70756a}
+.row.miss:not(:disabled),.choice.miss:not(:disabled){background:#241512;color:#ffb3a5}
+.row.hit{background:var(--acid);color:#090a08}
+.choice:disabled{opacity:.5;cursor:default;pointer-events:none}
+.choice.hit{opacity:1;border-color:var(--acid);color:var(--acid)}
+#view .verdict{margin-top:1rem;padding-left:.9rem;border-left:3px solid #ff6a50;color:#f1f3eb}
+#view .verdict.right{border-color:var(--acid)}
+#view .verdict:empty{display:none}
+.timeline{list-style:none;margin:.7rem 0 0;padding:0;display:grid;gap:.5rem}
+.timeline li{display:flex;gap:1rem;line-height:1.45;color:#d6d9d0}
+.timeline b{font:500 .95rem/1.5 var(--mono);color:var(--acid)}
+.fix{margin:.8rem 0 0;padding:.95rem 1rem;overflow:auto;background:#080908;border:1px solid #393b35;color:#dfe4d6;font:400 .84rem/1.6 var(--mono);tab-size:4}
+.fix code{font:inherit}
 @media(min-width:2200px){
   .hero{min-height:min(65rem,50vw)}
   .city{width:136rem;max-width:100%;margin:auto;mask-image:linear-gradient(to right,transparent,#000 5%,#000 94%,transparent)}

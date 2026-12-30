@@ -31,10 +31,12 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180">
   <link rel="preload" as="image" href="night.webp" fetchpriority="high">
   <link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/golostext-cyrillic.woff2">
-  <link rel="stylesheet" href="style.css?v=83c296f6409d">
-  <script src="ctf.js?v=1e3f094ff8d5" defer></script>
-  <script src="cases.js?v=27d4d6244701" defer></script>
-  <script src="main.js?v=755698886c9a" defer></script>
+  <link rel="stylesheet" href="style.css?v=2ba1d58046c3">
+  <script src="ctf.js?v=fed6c49e6d97" defer></script>
+  <script src="cases.js?v=0967dd689b02" defer></script>
+  <script src="incidents.js?v=00dc9e6767ea" defer></script>
+  <script src="dive.js?v=e23ffa8f9e98" defer></script>
+  <script src="main.js?v=e045f454b178" defer></script>
 </head>
 <body>
   <svg aria-hidden="true" focusable="false" class="icons" xmlns="http://www.w3.org/2000/svg">
@@ -103,28 +105,19 @@
           <defs>
             <pattern id="dots" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(32)"><circle cx="1" cy="1" r="1.08" fill="#efe9d8"/></pattern>
             <linearGradient id="shade" x2="1" y2="1"><stop stop-color="#161615" stop-opacity=".12"/><stop offset=".48" stop-color="#040404" stop-opacity=".7"/><stop offset=".8" stop-color="#040404" stop-opacity=".24"/><stop offset="1" stop-color="#ede6cd" stop-opacity=".4"/></linearGradient>
-            <path id="bubble" d="M14 4H112q13 0 13 13v44q0 13-13 13H36L9 92l4-18Q1 73 1 60V16Q1 4 14 4Z"/>
           </defs>
-          <g transform="translate(2 10) rotate(-5)">
-            <use href="#bubble" fill="url(#dots)"/>
-            <use href="#bubble" fill="url(#shade)" stroke="#f6f1e2" stroke-width="2"/>
-            <use href="#i-plane" x="21" y="10" width="46" height="46" color="#f4efdf"/>
-          </g>
-          <g transform="translate(56 34) rotate(-1)">
-            <use href="#bubble" fill="#080808"/>
-            <use href="#bubble" fill="url(#dots)"/>
-            <use href="#bubble" fill="url(#shade)" stroke="#f6f1e2" stroke-width="2"/>
-            <use href="#i-plane" x="15" y="18" width="43" height="43" color="#f4efdf"/>
-            <g fill="#f3f0e2"><circle cx="69" cy="38" r="4"/><circle cx="82" cy="38" r="4"/><circle cx="95" cy="38" r="4"/></g>
+          <g stroke="#f6f1e2" stroke-width="2" stroke-linejoin="round" transform="rotate(-3 80 60)">
+            <g id="unit"><rect x="4" y="10" width="146" height="30" rx="4" fill="#080808"/><rect x="4" y="10" width="146" height="30" rx="4" fill="url(#dots)"/><rect x="4" y="10" width="146" height="30" rx="4" fill="url(#shade)"/><rect x="14" y="19" width="62" height="12" fill="#080808"/><path d="M24 19v12M34 19v12M44 19v12M54 19v12M64 19v12"/><g stroke="none" fill="var(--acid)"><circle cx="112" cy="25" r="4"/><circle cx="125" cy="25" r="4"/><circle cx="138" cy="25" r="4" fill="#f3f0e2"/></g></g>
+            <use href="#unit" y="37"/><use href="#unit" y="74"/>
           </g>
           <path d="M164 77q4-8 8 0l23 41q4 7-5 7h-44q-8 0-5-7Z" stroke="#080808" stroke-width="3" fill="var(--acid)"/>
           <path d="M165 90h6l-1 18h-4z" fill="#080808"/><circle cx="168" cy="115" r="3" fill="#080808"/>
         </svg>
         <div class="feature-title">
-          <p>Антискам <span>/</span> 01</p>
-          <h2 id="teaser-title">Вам пишет «поддержка»</h2>
+          <p>Инцидент <span>/</span> 01</p>
+          <h2 id="teaser-title">VPS майнит по ночам</h2>
         </div>
-        <button class="cut solve">Ответить<svg class="icon " aria-hidden="true"><use href="#i-arrow"/></svg></button>
+        <button class="cut solve">Расследовать<svg class="icon " aria-hidden="true"><use href="#i-arrow"/></svg></button>
       </div>
     </section>
   </main>

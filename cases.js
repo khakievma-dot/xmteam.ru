@@ -100,12 +100,6 @@ const scams=[
 ];
 const outcomes=new Map();
 
-function showCases(){
-  render('./cases','Разборы','Антискам');
-  view.append(el('p','Три вымышленные переписки. Отвечайте как в жизни и попробуйте не попасться.'));
-  list(scams.map(({title},i)=>title+({safe:' ✓',lost:' ✗'}[outcomes.get(i)]||'')),openChat);
-}
-
 function openChat(n){
   const scam=scams[n], flags=[];
   let nudged=0, idle, skip;

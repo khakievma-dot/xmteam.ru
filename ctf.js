@@ -103,6 +103,7 @@ const ctf = (() => {
       el('p','Напишите нам, будем знакомы. Вернуть капюшон или снова снять: команда neon в терминале.'),actions);
     preload();
     panel.addEventListener('close',()=>{
+      diver.leave();
       if(!won()) return;
       scrollTo(0,0);theme(true,true);
     },{once:true});

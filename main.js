@@ -101,7 +101,7 @@ function show(d){
     screenLog.scrollTop=screenLog.scrollHeight;
   }
 }
-$$('[data-dialog]').forEach(b=>b.onclick=()=>show(document.getElementById(b.dataset.dialog)));
+$$('[data-dialog]').forEach(b=>b.onclick=()=>dive(()=>show(document.getElementById(b.dataset.dialog))));
 $$('dialog').forEach(d=>{
   d.querySelector('.close').onclick=()=>d.close();
   d.addEventListener('click',e=>{
@@ -170,9 +170,9 @@ if(new URLSearchParams(location.search).get('show')==='whoami'){
   run('whoami');
 }
 const openHack=()=>{show(terminal);run('hackme')};
-$('#hack').onclick=openHack;
+$('#hack').onclick=()=>dive(openHack);
 if(new URLSearchParams(location.search).get('show')==='hackme')openHack();
-$('#cat').addEventListener('click',()=>{show(terminal);run('meow')});
+$('#cat').addEventListener('click',()=>dive(()=>{show(terminal);run('meow')}));
 $('.shell').onsubmit=e=>{e.preventDefault();run(input.value);if(terminal.open)input.focus()};
 $$('.shortcuts button').forEach(btn=>btn.onclick=()=>{run(btn.textContent);if(terminal.open&&matchMedia('(pointer:fine)').matches)input.focus()});
 input.addEventListener('keydown',e=>{
@@ -195,7 +195,7 @@ function highlight(target) {
 }
 tasks.forEach(b => {
   b.onpointerenter = b.onfocus = () => highlight(b);
-  b.onclick = () => startTask(b.dataset.task);
+  b.onclick = () => dive(()=>startTask(b.dataset.task));
 });
 $('.tasks').onpointerleave = () => highlight(tasks.find(b=>b.matches(':focus-visible')) || tasks[0]);
 $('.tasks').onfocusout = () => highlight(tasks[0]);
@@ -257,16 +257,17 @@ const flows={
     ]]
   ],
   guard:[
-    'Проверяем код и настройки ваших сервисов, помогаем разобраться после инцидента и восстановить доступ.',
+    'Закрываем VPS и сервисы от взлома и DDoS, проверяем код и настройки, разбираем инциденты и возвращаем доступ.',
     ['Что нужно защитить?',[
       ['Сайт или API','Нужна помощь с безопасностью моего веб-сервиса.'],
-      ['Сервер','Нужна помощь с защитой моего сервера.'],
+      ['VPS или сервер','Нужна помощь с защитой моего сервера.'],
       ['Бота или мини-приложение','Нужна помощь с безопасностью моего бота или мини-приложения.'],
       ['Другую систему','Нужна консультация по безопасности моей системы.']
     ]],
     ['Что происходит?',[
       ['Готовлюсь к запуску','Хочу проверить защиту перед запуском. С чего начнём?'],
       ['Нужна плановая проверка','Хочу провести плановую проверку и понять, что стоит исправить.'],
+      ['Сайт падает, похоже на DDoS','Сайт падает, похоже на DDoS. Нужна помощь с отражением атаки.'],
       ['Есть подозрительная активность','Есть признаки посторонней активности. Поможете разобраться, что произошло?'],
       ['Потерян доступ','Доступ потерян. Нужна помощь с восстановлением и проверкой безопасности.']
     ]]
@@ -349,8 +350,8 @@ function startTask(key){
 }
 panel.onclose=()=>{if(!panel.open)view.replaceChildren()};
 
-$$('[data-cases]').forEach(b=>b.onclick=showCases);
-$('.solve').onclick=()=>openChat(0);
+$$('[data-cases]').forEach(b=>b.onclick=()=>dive(showCases));
+$('.solve').onclick=()=>dive(()=>openIncident(0));
 if(new URLSearchParams(location.search).get('show')==='cases') showCases();
 
 // A quiet procedural rain loop, including single drops.
