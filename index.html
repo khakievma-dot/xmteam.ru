@@ -31,14 +31,16 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180">
   <link rel="preload" as="image" href="night.webp" fetchpriority="high">
   <link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/golostext-cyrillic.woff2">
-  <link rel="stylesheet" href="style.css?v=98d6f8b4f64e">
+  <link rel="stylesheet" href="style.css?v=ce4f3a273e45">
   <script src="gate.js?v=d9edd8d78165" defer></script>
   <script src="ctf.js?v=6319b98d3bc5" defer></script>
   <script src="cases.js?v=0967dd689b02" defer></script>
   <script src="incidents.js?v=00dc9e6767ea" defer></script>
   <script src="dive.js?v=f3b964c81c7e" defer></script>
   <script src="sos.js?v=84a115a24d17" defer></script>
-  <script src="main.js?v=46db439972fd" defer></script>
+  <script src="audit.js?v=ec259c1d4b9f" defer></script>
+  <script src="attack.js?v=ebfb5360927a" defer></script>
+  <script src="main.js?v=3af5f8dbd61f" defer></script>
 </head>
 <body>
   <svg aria-hidden="true" focusable="false" class="icons" xmlns="http://www.w3.org/2000/svg">
@@ -74,6 +76,7 @@
       <nav id="nav" aria-label="Меню">
         <a href="#home" aria-current="page">Главная</a>
         <button data-cases>Разборы</button>
+        <button data-audit>Проверь себя</button>
         <button data-dialog="terminal" class="mobile-terminal">Терминал</button>
       </nav>
       <div class="tools">
@@ -98,7 +101,10 @@
           <button data-task="guard"><svg class="icon " aria-hidden="true"><use href="#i-guard"/></svg>Проверить защиту<svg class="icon go" aria-hidden="true"><use href="#i-go"/></svg></button>
           <button data-task="trace"><svg class="icon " aria-hidden="true"><use href="#i-trace"/></svg>Сообщить о скаме<svg class="icon go" aria-hidden="true"><use href="#i-go"/></svg></button>
         </div>
-        <button id="hack" class="hack" aria-haspopup="dialog"><span>./hackme</span><span id="hack-text">Взломайте нас</span><b id="hack-score">0/5</b></button>
+        <div class="dares">
+          <button id="hack" class="hack" aria-haspopup="dialog"><span>./hackme</span><span id="hack-text">Взломайте нас</span><b id="hack-score">0/5</b></button>
+          <button id="attack" class="cut">Атаковать сервер</button>
+        </div>
         <noscript>Для интерактивных заданий включите JavaScript.</noscript>
       </div>
     </section>
@@ -149,7 +155,7 @@
       <button type="submit" aria-label="Выполнить команду">Enter</button>
     </form>
     <div class="shortcuts" aria-label="Быстрые команды">
-      <button>help</button><button>hackme</button><button>hint</button><button>whoami</button><button>ls</button><button>build</button><button>guard</button><button>trace</button><button>cases</button><button>contact</button><button>clear</button>
+      <button>help</button><button>hackme</button><button>hint</button><button>whoami</button><button>ls</button><button>build</button><button>guard</button><button>trace</button><button>audit</button><button>ddos</button><button>cases</button><button>contact</button><button>clear</button>
     </div>
   </dialog>
 </body>

@@ -92,6 +92,7 @@ menu.onclick=()=>setMenu(!nav.classList.contains('open'));
 document.addEventListener('click',e=>{if(!menu.contains(e.target))setMenu(false)});
 matchMedia('(max-width:760px)').addEventListener('change',()=>setMenu(false));
 function show(d){
+  attack.quit();
   if(d.open) return;
   const previous=$('dialog[open]');
   if(previous)previous.close();
@@ -143,7 +144,7 @@ function run(value){
   if(ctf.handle(raw))return;
   switch(cmd){
     case 'help': case '?':
-      line('hackme   Взломать нас: пять флагов\nhint     Подсказка\nwhoami   О команде\nls       Файлы\nskills   Что умеем\nbuild    Разработка\nguard    Защита\ntrace    Антискам\ncases    Разборы\nrain     Включить или остановить дождь\ncontact  Наш Telegram\nclear    Очистить экран\nexit     Закрыть терминал');
+      line('hackme   Взломать нас: пять флагов\nhint     Подсказка\nwhoami   О команде\nls       Файлы\nskills   Что умеем\nbuild    Разработка\nguard    Защита\ntrace    Антискам\naudit    Проверь себя\nddos     Атаковать сервер\ncases    Разборы\nrain     Включить или остановить дождь\ncontact  Наш Telegram\nclear    Очистить экран\nexit     Закрыть терминал');
       break;
     case 'skills':
       for(const [key,[name]] of topics)line(key.padEnd(9)+name);
@@ -158,6 +159,8 @@ function run(value){
     case 'clear':case 'cls':screenLog.replaceChildren();break;
     case 'exit':case './start':terminal.close();break;
     case 'cases':showCases();break;
+    case 'audit':audit();break;
+    case 'ddos':terminal.close();attack.start();break;
     case 'rain':line(toggleRain()?'Дождь включён.':'Дождь остановлен.');break;
     case 'mono':line(document.documentElement.classList.toggle('mono')?'Монохром включён. Повтори mono, чтобы вернуть цвет.':'Цвет возвращён.');break;
     case 'cat':case 'мяу':case 'meow':
@@ -176,7 +179,8 @@ $('#hack').onclick=()=>dive(openHack);
 if(new URLSearchParams(location.search).get('show')==='hackme')openHack();
 const inspected=new URLSearchParams(location.search).get('check');
 if(inspected){show(terminal);run('check '+inspected.slice(0,40))}
-$('#cat').addEventListener('click',()=>dive(()=>{show(terminal);run('meow')}));
+$('#attack').onclick=()=>{if(!diver.busy) attack.start()};
+$('#cat').addEventListener('click',()=>attack.boost()||dive(()=>{show(terminal);run('meow')}));
 $('.shell').onsubmit=e=>{e.preventDefault();run(input.value);if(terminal.open)input.focus()};
 $$('.shortcuts button').forEach(btn=>btn.onclick=()=>{run(btn.textContent);if(terminal.open&&matchMedia('(pointer:fine)').matches)input.focus()});
 input.addEventListener('keydown',e=>{
@@ -295,8 +299,9 @@ const flows={
 };
 
 // Build a local draft. Only the visitor can open and send it.
-function startTask(key){
-  const flow=flows[key], answers=[], category=topics.get(key)[0];
+// ready: готовый текст из «Проверь себя» вместо двух вопросов.
+function startTask(key,ready){
+  const flow=flows[key], answers=ready?[['',ready.text],['','']]:[], category=topics.get(key)[0];
   let edited;
   function step(n){
     const [question,options]=flow[n];
@@ -310,6 +315,7 @@ function startTask(key){
       else{alarm.calm();review()}
     });
     if(n===2) view.append(btn('Назад',()=>step(1),'back','back'));
+    else if(key==='guard') view.append(btn('Сначала проверить себя за минуту',()=>audit(),'back','guard'));
   }
   function review(){
     // Третий элемент ответа есть только у экстренных случаев: им проверка не нужна.
@@ -318,7 +324,7 @@ function startTask(key){
     const field=el('textarea');
     field.id='draft';field.maxLength=500;field.rows=5;
     field.setAttribute('aria-label','Текст обращения');
-    field.value=edited??'Здравствуйте! '+answers.map(a=>a[1]).join(' ');
+    field.value=edited??'Здравствуйте! '+answers.map(a=>a[1]).join(' ').trim();
     const letter=()=>{
       const text=field.value.trim();
       return urgent?gate.emergency(text):gate.signed(text);
@@ -356,15 +362,17 @@ function startTask(key){
     actions.append(open,copy);
     view.append(el('p',urgent?urgent+(gate.passed?'':' В сообщении будет пометка «Экстренный вызов».'):'Можно добавить детали. '+(gate.passed?'К сообщению добавится ваш код допуска '+gate.code+'.':'Дальше проверка из четырёх замков, черновик сохранится.')),field,
       el('p','Не указывайте пароли, ключи, коды входа или данные карт.','hint'),actions,info,
-      btn('Изменить ответы',()=>step(2),'back','back'));
+      btn(ready?'К результату':'Изменить ответы',()=>ready?ready.back():step(2),'back','back'));
   }
-  step(1);
+  if(ready) review();else step(1);
 }
 panel.onclose=()=>{if(!panel.open)view.replaceChildren()};
 
+$$('[data-audit]').forEach(b=>b.onclick=()=>dive(()=>audit()));
 $$('[data-cases]').forEach(b=>b.onclick=()=>dive(showCases));
 $('.solve').onclick=()=>dive(()=>openIncident(0));
 if(new URLSearchParams(location.search).get('show')==='cases') showCases();
+if(new URLSearchParams(location.search).get('show')==='audit') audit();
 
 // A quiet procedural rain loop, including single drops.
 function createRain(){
@@ -456,7 +464,8 @@ function fit(){
 function lights(dt){
   ctx.save();
   ctx.translate(left,topEdge);ctx.scale(scale,scale);
-  const lid=lids.complete&&lids.naturalWidth?Math.max(lidAt(),dozeAt(dt)):0;
+  const forced=attack.lid;
+  const lid=lids.complete&&lids.naturalWidth?forced<0?Math.max(lidAt(),dozeAt(dt)):forced:0;
   const shocked=alarm.face(ctx);
   if(lid&&!shocked)drawLids(lid);
   ctx.globalCompositeOperation='screen';
@@ -494,6 +503,7 @@ function draw(now){
   time+=dt;last=now;
   ctx.clearRect(0,0,width,height);
   lights(dt);
+  attack.draw(ctx,dt);
   const wind=.31+.037*Math.sin(time*.62);
   for(let group=0;group<4;group++){
     ctx.beginPath();
