@@ -349,52 +349,8 @@ function startTask(key){
 }
 panel.onclose=()=>{if(!panel.open)view.replaceChildren()};
 
-// Fictional examples, with no external links.
-const examples=[
-  ['Вам пишет «поддержка»',
-   '«Добрый вечер! Мы получили заявку № 218. Чтобы подтвердить, что аккаунт ваш, пришлите код входа из Telegram».',
-   'Что выдаёт мошенника?',
-   ['Вечернее сообщение','Просьба прислать код входа','Номер заявки'],1,
-   'Код входа нужен, чтобы войти в ваш аккаунт. Даже человеку, который представился сотрудником поддержки, его сообщать нельзя.',
-   'Закройте диалог. Если хотите проверить заявку, откройте поддержку в самом приложении.'],
-  ['Посылка задерживается',
-   '«Не удалось доставить посылку. Доплатите 49 ₽ по ссылке до конца дня, иначе отправление вернётся на склад».',
-   'Как проверить, что с посылкой?',
-   ['Открыть заказ в приложении магазина','Проверить ссылку по логотипу','Запросить у отправителя другую ссылку'],0,
-   'Логотип и оформление легко скопировать. Небольшая сумма и короткий срок торопят вас ввести данные карты на чужой странице.',
-   'Откройте магазин самостоятельно и проверьте статус доставки в истории заказов.'],
-  ['Друг просит в долг',
-   '«Срочно нужны деньги, переведи на эту карту. Сейчас говорить не могу, вечером всё объясню». Аватар и имя вам знакомы.',
-   'Как убедиться, что это ваш друг?',
-   ['Сравнить аватар со старым фото','Спросить в этом же чате, точно ли это он','Позвонить по давно знакомому номеру'],2,
-   'За знакомым профилем может скрываться другой человек. Ответ в том же чате не подтвердит, кто вам пишет.',
-   'Свяжитесь с другом по сохранённому номеру. Отложите перевод до личного подтверждения.']
-];
-const seen=new Set();
-function showCases(){
-  render('./cases','Разборы','Антискам');
-  view.append(el('p','Три вымышленные ситуации. Выберите одну и попробуйте найти подвох.'));
-  list(examples.map(([title],i)=>title+(seen.has(i)?' ✓':'')),quiz);
-}
-function quiz(n){
-  const [title,sample,question,options,right,why,advice]=examples[n];
-  const label='Учебный пример / '+(n+1)+' из '+examples.length;
-  render('./cases',title,label);
-  view.append(el('blockquote',sample),el('h3',question));
-  list(options,i=>{
-    seen.add(n);
-    render('./cases',i===right?'Верно!':'Не совсем',label);
-    const actions=el('div','','actions');
-    const next=examples.map((_,j)=>(n+j+1)%examples.length).find(j=>!seen.has(j));
-    actions.append(next===undefined?btn('Все разборы',showCases,'action'):btn('Следующий разбор',()=>quiz(next),'action'),
-      btn('Сообщить о скаме',()=>startTask('trace'),'action alt'));
-    view.append(el('p',i===right?'Ваш ответ':'Верный ответ'),el('strong',options[right]),
-      el('p',why,'explain'),el('p',advice),actions,btn('К вопросу',()=>quiz(n),'back','back'));
-  });
-  view.append(btn('Все разборы',showCases,'back','back'));
-}
 $$('[data-cases]').forEach(b=>b.onclick=showCases);
-$('.solve').onclick=()=>quiz(0);
+$('.solve').onclick=()=>openChat(0);
 if(new URLSearchParams(location.search).get('show')==='cases') showCases();
 
 // A quiet procedural rain loop, including single drops.
